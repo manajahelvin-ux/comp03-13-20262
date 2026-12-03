@@ -683,8 +683,29 @@ var GT_CONFIG = {
       label.classList.toggle('is-selected', input.checked);
     }
 
-    // Sélection immédiate sur les boutons de choix (comme un questionnaire natif),
-    // sans faire avancer tout seul : le visiteur garde le contrôle.
+    /* Avancement automatique (actif par défaut, désactivable avec
+       data-auto-advance="0" sur le formulaire) : une réponse choisie fait
+       passer à la question suivante après un court instant, le temps que la
+       sélection soit visible. Le bouton « Continuer » reste disponible, les
+       retours arrière sont respectés et les champs de coordonnées ne partent
+       jamais tout seuls. */
+    var AUTO_ADVANCE = form.getAttribute('data-auto-advance') !== '0';
+    var AUTO_DELAY = 320;
+    var autoTimer = null;
+    function annulerAutoAdvance() {
+      if (autoTimer) { window.clearTimeout(autoTimer); autoTimer = null; }
+    }
+    function planifierAutoAdvance(step) {
+      if (!AUTO_ADVANCE || !step || stepIsFinal(step)) return;
+      annulerAutoAdvance();
+      autoTimer = window.setTimeout(function () {
+        autoTimer = null;
+        // Le visiteur a pu changer d'avis ou revenir en arrière entre-temps.
+        if (currentStep !== step || !stepAnswersValid(step)) return;
+        advance();
+      }, AUTO_DELAY);
+    }
+
     allSteps.forEach(function (step) {
       step.querySelectorAll('input[type="radio"][required]').forEach(function (input) {
         input.addEventListener('change', function () {
@@ -698,17 +719,20 @@ var GT_CONFIG = {
               if (label) label.classList.remove('is-selected');
             });
           }
+          planifierAutoAdvance(step);
         });
       });
       step.querySelectorAll('[data-form="next-btn"], [data-form="submit-btn"]').forEach(function (button) {
         button.addEventListener('click', function (event) {
           event.preventDefault();
+          annulerAutoAdvance();
           advance();
         });
       });
       step.querySelectorAll('[data-form="back-btn"]').forEach(function (button) {
         button.addEventListener('click', function (event) {
           event.preventDefault();
+          annulerAutoAdvance();
           previous();
         });
       });

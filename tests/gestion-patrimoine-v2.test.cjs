@@ -87,7 +87,17 @@ test('v2 : le formulaire reste en haut sur mobile et la photo ne bloque rien', (
   assert.match(css, /\.hero-v2__card\s*\{\s*order:\s*1;/);
   assert.match(css, /\.hero-copy\s*\{[^}]*order:\s*2/);
   // La photo est un décor de fond : elle ne prend aucune place dans le flux.
-  assert.match(css, /\.hero-v2__photo\s*\{\s*position:\s*absolute/);
+  assert.match(css, /\.hero-v2__media\s*\{\s*position:\s*absolute/);
+  // Le voile garantit un contraste lisible sur les zones claires de la photo.
+  assert.match(css, /\.hero-v2__media::after\s*\{[^}]*linear-gradient/);
+  assert.match(css, /\.hero-copy h1\s*\{[^}]*color:\s*#fff/);
+  // <picture> est inline par défaut : sans display:block la photo ne remplit pas son cadre.
+  assert.match(css, /\.hero-v2__media picture\s*\{\s*display:\s*block;/);
+  // Sur desktop le voile s'éclaircit au centre : les personnes de la photo
+  // (≈41–63 % de la largeur) doivent rester visibles entre le titre et la carte.
+  assert.match(css, /\.hero-v2__media::after\s*\{[^}]*rgba\(6, 17, 32, 0\.(3\d|2\d)\)/);
+  // Les grands écrans et les DPI élevés reçoivent la version 2200 px.
+  assert.match(html, /srcset="img\/hero\/hero-1400\.jpg 1400w, img\/hero\/hero-2200\.jpg 2200w"/);
   // Le premier écran doit être le questionnaire, pas un titre.
   const premierChamp = html.indexOf('<form id="lp-form"');
   assert.ok(premierChamp > 0 && premierChamp < html.indexOf('hero-copy'), 'le formulaire précède le texte');
@@ -201,4 +211,50 @@ test('v2 : les images réelles existent et les scripts sont chargés dans l’or
   const ouvertes = (css.match(/\{/g) || []).length;
   const fermees = (css.match(/\}/g) || []).length;
   assert.equal(ouvertes, fermees, 'accolades CSS équilibrées');
+});
+
+test('v2 : la réponse choisie fait avancer seule, sauf dernière étape', async () => {
+  const c = await setup();
+  try {
+    await pick(c, 'reponse_1', 'Salarié');
+    await wait(120);
+    assert.equal(c.current().querySelector('.step__question').id, 'q1-title', 'pas d’avance instantanée');
+    await wait(320);
+    assert.equal(c.current().querySelector('.step__question').id, 'q2-title', 'avance automatique après la pause');
+    await pick(c, 'reponse_2', 'Oui'); await wait(440);
+    assert.equal(c.current().querySelector('.step__question').id, 'q3-title');
+    await pick(c, 'reponse_3', 'Oui'); await wait(440);
+    await pick(c, 'reponse_4', 'Oui'); await wait(440);
+    assert.equal(c.current().querySelector('.step__question').id, 'q4a-title', 'Q4a aussi en automatique');
+    await pick(c, 'reponse_4a', 'De 100 € à 200 €'); await wait(440);
+    await pick(c, 'reponse_5', 'Placer une somme disponible'); await wait(440);
+    assert.equal(c.current().querySelector('.step__question').id, 'coords-title');
+    // Les coordonnées ne partent jamais sans validation explicite.
+    const tel = c.form.querySelector('[name="telephone"]');
+    tel.value = '0607080910';
+    tel.dispatchEvent(new c.w.Event('input', { bubbles: true }));
+    await wait(500);
+    assert.equal(c.current().querySelector('.step__question').id, 'coords-title');
+    // Retour arrière : aucun minuteur parasite ne renvoie en avant.
+    c.current().querySelector('[data-form="back-btn"]').click();
+    await wait(500);
+    assert.equal(c.current().querySelector('.step__question').id, 'q5-title');
+  } finally { c.dom.window.close(); }
+});
+
+test('v2 : le bandeau assureurs défile (piste dupliquée, logos réels)', () => {
+  const html = fs.readFileSync(path.join(root, site, 'index.html'), 'utf8');
+  const css = fs.readFileSync(path.join(root, site, 'style.css'), 'utf8');
+  assert.match(html, /class="ticker" data-ticker/);
+  assert.equal((html.match(/class="ticker__group"/g) || []).length, 2, 'piste dupliquée pour la boucle');
+  assert.match(html, /class="ticker__group" aria-hidden="true"/, 'la copie est masquée aux lecteurs d’écran');
+  const logos = [...html.matchAll(/src="(img\/marques\/[^"]+)"/g)].map(m => m[1]);
+  assert.ok(logos.length >= 7);
+  for (const logo of new Set(logos)) {
+    assert.ok(fs.existsSync(path.join(root, site, logo)), 'logo manquant : ' + logo);
+  }
+  assert.match(css, /\.ticker__track\s*\{[^}]*animation:[^}]*ticker-defile/);
+  assert.match(css, /@keyframes ticker-defile/);
+  assert.match(css, /animation-play-state:\s*paused/, 'pause au survol');
+  assert.match(css, /prefers-reduced-motion[^}]*\}\s*[\s\S]{0,300}\.ticker__track\s*\{\s*animation:\s*none/);
 });

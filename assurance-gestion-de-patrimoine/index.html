@@ -110,6 +110,18 @@
   <main>
     <!-- ================= HERO + FORMULAIRE ================= -->
     <section class="hero" aria-labelledby="q1-title">
+      <!-- Grande photo de fond : purement décorative (aria-hidden), chargée
+           après le CSS pour ne jamais retarder le formulaire. -->
+      <div class="hero__bg" aria-hidden="true">
+        <picture>
+          <source media="(max-width: 640px)" srcset="img/hero/hero-mobile.jpg">
+          <source media="(max-width: 1200px)" srcset="img/hero/hero-900.jpg 900w, img/hero/hero-1400.jpg 1400w" sizes="100vw">
+          <img src="img/hero/hero-1400.jpg"
+               srcset="img/hero/hero-1400.jpg 1400w, img/hero/hero-2200.jpg 2200w"
+               sizes="100vw" width="1400" height="788"
+               alt="" loading="eager" decoding="async" fetchpriority="high">
+        </picture>
+      </div>
       <div class="shell hero__grid">
         <div class="hero__intro">
           <p class="eyebrow">Comparateur Pro · Gestion de patrimoine</p>
@@ -132,10 +144,6 @@
               <span>Vos données restent <strong>confidentielles</strong> et protégées.</span>
             </li>
           </ul>
-          <figure class="hero__media">
-            <img src="img/photos/signature-960.jpg" srcset="img/photos/signature-560.jpg 560w, img/photos/signature-960.jpg 960w" sizes="(min-width: 960px) 520px, 100vw"
-                 width="960" height="720" alt="Signature d’un dossier de bilan patrimonial" loading="lazy" decoding="async">
-          </figure>
         </div>
 
         <div class="hero__form" id="bilan">
@@ -160,7 +168,7 @@
             </div>
 
             <form id="lp-form" class="lp-form" method="post" action="#" novalidate
-                  data-form="multistep" data-ubepro-lead="1"
+                  data-form="multistep" data-auto-advance="1" data-ubepro-lead="1"
                   data-form-id="p31854860271594g" data-form-name="gestion-patrimoine-form"
                   name="gestion-patrimoine-form">
 
@@ -413,7 +421,7 @@
                   <p class="step__question" id="coords-title" tabindex="-1">Vos coordonnées pour recevoir votre bilan</p>
                   <p class="step__hint">Un conseiller vous recontacte pour un échange confidentiel et sans engagement.</p>
 
-                  <div class="fields fields--2">
+                  <div class="fields fields--2 fields--coords">
                     <div class="field">
                       <label class="field__label" for="prenom">Prénom</label>
                       <input class="field__input" type="text" id="prenom" name="prenom" autocomplete="given-name" placeholder="Marie" required>
@@ -424,12 +432,12 @@
                       <input class="field__input" type="text" id="nom" name="nom" autocomplete="family-name" placeholder="Martin" required>
                       <span class="field__error" aria-live="polite"></span>
                     </div>
-                    <div class="field">
+                    <div class="field field--wide">
                       <label class="field__label" for="mail">E-mail</label>
                       <input class="field__input" type="email" id="mail" name="mail" autocomplete="email" inputmode="email" placeholder="marie.martin@exemple.fr" required>
                       <span class="field__error" aria-live="polite"></span>
                     </div>
-                    <div class="field">
+                    <div class="field field--wide">
                       <label class="field__label" for="telephone">Téléphone mobile</label>
                       <input class="field__input" type="tel" id="telephone" name="telephone" autocomplete="tel" inputmode="tel" placeholder="06 12 34 56 78" maxlength="20" required>
                       <span class="field__error" aria-live="polite"></span>
