@@ -1,0 +1,5 @@
+User-agent: *
+Allow: /
+Disallow: /merci/
+
+Sitemap: https://assurance-gestion-de-patrimoine.lp.comparateurpro.fr/sitemap.xml
