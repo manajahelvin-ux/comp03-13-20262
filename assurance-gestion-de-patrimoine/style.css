@@ -1074,3 +1074,103 @@ input[type="tel"]::-webkit-inner-spin-button { -webkit-appearance: none; margin:
     pointer-events: none;
   }
 }
+
+/* =====================================================================
+   Bannière de consentement cookies (reprise de l'originale Comparateur Pro)
+   ---------------------------------------------------------------------
+   Masquée par défaut en CSS : aucune bannière ne s'affiche si le script
+   ne s'exécute pas. script.js lui rend son affichage si aucun choix n'a
+   encore été enregistré. Le cookie écrit est `user_cookie_preferences`
+   (365 jours), déjà lu par lead-handler.js.
+   ===================================================================== */
+.field__opt { font-weight: 500; color: var(--slate-light); }
+
+.content-cookie,
+.content-cookie-modal {
+  position: fixed;
+  inset: 0;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  background: rgba(11, 26, 51, 0.6);
+  z-index: 200;
+}
+.cookie-banner {
+  width: 100%;
+  max-width: 560px;
+  padding: 22px;
+  background: var(--white);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-card);
+}
+.cookie-logo { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.cookie-logo-banner { display: block; width: 180px; height: auto; }
+.cookie-lien { font-size: 13px; color: var(--slate); text-decoration: underline; }
+.cookie-lien:hover { color: var(--navy-800); }
+.text-cookie { margin: 14px 0 0; font-size: 13.5px; line-height: 1.55; color: var(--ink); }
+.cookie-button-banner { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 18px; }
+.cookie-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 0 18px;
+  border: 0;
+  border-radius: var(--radius-sm);
+  font-size: 14px;
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+  background: var(--navy-800);
+  color: var(--white);
+}
+.cookie-btn:hover { background: var(--navy-700); color: var(--white); }
+.cookie-btn.banner { flex: 1 1 140px; }
+.cookie-btn-param { flex: 1 1 180px; background: #eef0f3; color: var(--navy-800); }
+.cookie-btn-param:hover { background: #e3e6ea; color: var(--navy-800); }
+.cookie-modal {
+  width: 100%;
+  max-width: 560px;
+  max-height: calc(100vh - 32px);
+  overflow: auto;
+  padding: 22px;
+  background: var(--white);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-card);
+}
+.cookie-modal-titre { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+.cookie-modal-titre h2 { margin: 0; font-size: 19px; color: var(--navy-900); }
+.cookie-fermer {
+  flex: 0 0 auto;
+  width: 32px;
+  height: 32px;
+  display: grid;
+  place-items: center;
+  border: 0;
+  border-radius: 50%;
+  background: #eef0f3;
+  color: var(--navy-800);
+  font-size: 20px;
+  line-height: 1;
+  cursor: pointer;
+}
+.cookie-fermer:hover { background: #e3e6ea; }
+.cookie-param { margin-top: 14px; }
+.cookie-content-checkbox { display: flex; align-items: center; gap: 9px; font-size: 14px; font-weight: 600; color: var(--ink); cursor: pointer; }
+.cookie-checkbox { width: 18px; height: 18px; accent-color: var(--navy-800); }
+.cookie-checkbox:disabled { cursor: not-allowed; }
+.cookie-libelle { margin: 4px 0 0 27px; font-size: 12.5px; line-height: 1.5; color: var(--slate); }
+.cookie-preference-btn { display: flex; flex-direction: column; gap: 8px; margin-top: 20px; }
+.cookie-content-preference-btn { display: flex; flex-direction: column; gap: 8px; }
+.cookie-preference-btn .cookie-btn { width: 100%; }
+
+@media (min-width: 560px) {
+  .cookie-content-preference-btn { flex-direction: row; }
+  .cookie-preference-btn .cookie-btn { flex: 1; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .cookie-banner, .cookie-modal { animation: cookie-rise 0.18s ease-out; }
+  @keyframes cookie-rise { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+}
