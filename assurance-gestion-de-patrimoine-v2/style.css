@@ -389,12 +389,12 @@ a:hover { color: var(--blue-dark); }
 /* --------------------------------------------------------- assureurs */
 /* Bandeau défilant continu, sur le modèle du ticker de
    assurance-tns-pro-v2-adw : piste dupliquée, translation linéaire. */
-.partners { border-bottom: 1px solid #eef0f3; background: #fff; overflow: hidden; }
-.partners__inner { padding: 20px 0 22px; }
+.partners { border-bottom: 1px solid #eef0f3; background: #fff; }
+.partners__inner { padding: 22px 0 24px; }
 .partners__label {
-  margin: 0 0 12px;
+  margin: 0 0 14px;
   font-family: var(--font-head);
-  font-size: 12px; font-weight: 600; letter-spacing: 0.06em;
+  font-size: 13px; font-weight: 700; letter-spacing: 0.05em;
   color: #2b3440; text-align: center;
 }
 .ticker {
@@ -415,19 +415,23 @@ a:hover { color: var(--blue-dark); }
   display: flex;
   align-items: center;
   flex: none;
-  gap: 0 46px;
-  padding-right: 46px;
+  gap: 0 52px;
+  padding-right: 52px;
 }
+/* Logos en grand format et en couleur, sur mobile comme sur desktop.
+   La hauteur est commune, sauf les logos compacts (MMA empile ses trois
+   pastilles) qui reçoivent une taille optique un peu plus grande pour
+   paraître au même niveau que les autres. */
 .ticker__logo {
-  height: 38px;
+  height: 66px;
   width: auto;
   flex: none;
   object-fit: contain;
-  opacity: 0.9;
-  filter: grayscale(1);
-  transition: filter 0.2s ease, opacity 0.2s ease;
+  opacity: 1;
+  transition: transform 0.2s ease;
 }
-.ticker__logo:hover { filter: none; opacity: 1; }
+.ticker__logo--compact { height: 86px; }
+.ticker__logo:hover { transform: scale(1.04); }
 /* Pause au survol / au focus clavier, et respect de prefers-reduced-motion. */
 .ticker:hover .ticker__track,
 .ticker:focus-within .ticker__track { animation-play-state: paused; }
@@ -435,15 +439,30 @@ a:hover { color: var(--blue-dark); }
   from { transform: translate3d(0, 0, 0); }
   to   { transform: translate3d(-50%, 0, 0); }
 }
+@media (max-width: 559.98px) {
+  /* Mobile : 3 logos lisibles en même temps, sans perdre le grand format.
+     L'espacement se resserre plus que la hauteur pour tenir sur 360-390 px. */
+  .partners__inner { padding: 18px 0 20px; }
+  .partners__label { font-size: 12.5px; margin-bottom: 12px; }
+  .ticker__group { gap: 0 20px; padding-right: 20px; }
+  .ticker__logo { height: 56px; }
+  .ticker__logo--compact { height: 72px; }
+  /* Défilement plus lent : les logos restent lisibles sur un petit écran. */
+  .ticker__track { animation-duration: 44s; }
+}
+
+/* Sans animation, le bandeau reste parcourable au doigt. */
 @media (prefers-reduced-motion: reduce) {
   .ticker__track { animation: none; }
-  .ticker { overflow-x: auto; }
+  .ticker { overflow-x: auto; -webkit-overflow-scrolling: touch; scrollbar-width: none; }
+  .ticker::-webkit-scrollbar { display: none; }
   .ticker__group[aria-hidden="true"] { display: none; }
 }
 @media (min-width: 900px) {
-  .partners__inner { padding: 24px 0 26px; }
-  .ticker__group { gap: 0 64px; padding-right: 64px; }
-  .ticker__logo { height: 44px; }
+  .partners__inner { padding: 26px 0 28px; }
+  .ticker__group { gap: 0 72px; padding-right: 72px; }
+  .ticker__logo { height: 80px; }
+  .ticker__logo--compact { height: 104px; }
   .ticker__track { animation-duration: 40s; }
 }
 
@@ -625,7 +644,7 @@ a:hover { color: var(--blue-dark); }
   .step__question { font-size: 19px; }
   .choice { min-height: 46px; padding: 10px 14px; font-size: 14px; }
 
-  .partners__inner { padding: 24px 0 26px; }
+  .partners__inner { padding: 26px 0 28px; }
   .band { padding: 52px 0; }
   .cards { grid-template-columns: repeat(3, 1fr); gap: 16px; }
   .photo-duo__item img { height: 320px; }
