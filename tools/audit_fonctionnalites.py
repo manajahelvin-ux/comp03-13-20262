@@ -11,6 +11,10 @@ from inventaire_formulaires import classify
 
 ROOT = Path(__file__).resolve().parent.parent
 
+# Pages livrées volontairement sans balisage : le chargeur GTM n'y est pas
+# une exigence (version 2 de la LP gestion de patrimoine).
+SANS_BALISAGE = {'assurance-gestion-de-patrimoine-v2'}
+
 
 class Page(HTMLParser):
     def __init__(self):
@@ -123,7 +127,7 @@ def analyse(path):
         missing.append('ordre des modules non établi')
     if not selected_ok:
         missing.append('téléphone SMS non relié au formulaire marqué')
-    if not gtm:
+    if not gtm and folder.name not in SANS_BALISAGE:
         missing.append('chargeur GTM non détecté dans le HTML')
     if not all((crm, sheets, tracking, sms_config, confirmation)):
         missing.append('contrat de capture incomplet ou non reconnu')

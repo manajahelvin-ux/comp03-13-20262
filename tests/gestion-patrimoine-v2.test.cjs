@@ -1,0 +1,204 @@
+/* Contrat de la version 2 « TNS Pro » de la LP gestion de patrimoine.
+   Vérifie ce qui distingue la v2 de la v1 :
+   - aucune trace de GTM (pas de dataLayer, pas de push) ni d'identifiant clic ;
+   - les utm_* restent transmis au CRM et à Sheets ;
+   - le questionnaire et le tunnel sont identiques (Q4a conditionnelle). */
+const { test } = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+const { JSDOM } = require('jsdom');
+const root = path.resolve(__dirname, '..');
+const site = 'assurance-gestion-de-patrimoine-v2';
+const wait = (ms = 30) => new Promise(r => setTimeout(r, ms));
+const CLICK_KEYS = ['gclid', 'gbraid', 'wbraid', 'msclkid', 'fbclid', 'ttclid'];
+
+async function setup() {
+  const dom = new JSDOM(fs.readFileSync(path.join(root, site, 'index.html'), 'utf8'), {
+    url: 'https://example.test/?utm_source=google&utm_campaign=patrimoine&gclid=abc123&msclkid=zzz', runScripts: 'outside-only'
+  });
+  const w = dom.window;
+  w.Element.prototype.getClientRects = () => [1];
+  w.Element.prototype.scrollIntoView = () => {};
+  w.matchMedia = () => ({ matches: false, addEventListener() {}, removeEventListener() {} });
+  w.scrollTo = () => {};
+  const requests = [];
+  w.navigator.sendBeacon = (url, body) => {
+    const record = { kind: 'crm', url, body };
+    const reader = new w.FileReader();
+    reader.onload = () => { record.text = reader.result; };
+    reader.readAsText(body);
+    requests.push(record);
+    return true;
+  };
+  w.fetch = async (url, options) => {
+    const kind = url.includes('smspartner') ? 'sms' : url.includes('script.google.com') ? 'sheet' : 'other';
+    requests.push({ kind, url, body: options && options.body });
+    if (kind === 'sms') return { ok: true, status: 200, text: async () => '{"success":true}' };
+    if (kind === 'sheet') return { ok: true, status: 200, json: async () => ({ status: 'ok' }) };
+    throw new Error('requête inattendue : ' + url);
+  };
+  w.eval(fs.readFileSync(path.join(root, site, 'script.js'), 'utf8'));
+  w.eval(fs.readFileSync(path.join(root, site, 'lead-handler.js'), 'utf8'));
+  w.eval(fs.readFileSync(path.join(root, site, 'verification-sms.js'), 'utf8'));
+  await wait(); w.dispatchEvent(new w.Event('load')); await wait();
+  const form = w.document.querySelector('form[data-ubepro-lead="1"]');
+  assert.ok(form, 'formulaire marqué data-ubepro-lead');
+  const steps = [...form.querySelectorAll('[data-form="step"]')];
+  const current = () => steps.filter(s => s.classList.contains('is-active'))[0];
+  return { dom, w, form, steps, current, requests };
+}
+
+async function pick(c, name, value) {
+  const el = c.form.querySelector(`input[name="${name}"][value="${value}"]`);
+  assert.ok(el, `option ${name}=${value}`);
+  el.checked = true;
+  el.dispatchEvent(new c.w.Event('change', { bubbles: true }));
+}
+
+async function next(c) {
+  c.current().querySelector('[data-form="next-btn"]').click();
+  await wait();
+  return c.current().querySelector('.step__question').id;
+}
+
+test('v2 : aucun GTM, aucun dataLayer, aucun identifiant clic dans le code', () => {
+  for (const fichier of ['index.html', 'script.js', 'lead-handler.js', 'verification-sms.js', 'merci/index.html']) {
+    const code = fs.readFileSync(path.join(root, site, fichier), 'utf8');
+    assert.doesNotMatch(code, /GTM-[A-Z0-9]+/, `${fichier} : conteneur GTM`);
+    assert.doesNotMatch(code, /googletagmanager\.com/, `${fichier} : appel Google Tag Manager`);
+    assert.doesNotMatch(code, /dataLayer/, `${fichier} : dataLayer`);
+    assert.doesNotMatch(code, /pushLeadEvents|formulaire_lead/, `${fichier} : événement de conversion`);
+  }
+  const handler = fs.readFileSync(path.join(root, site, 'lead-handler.js'), 'utf8');
+  for (const cle of CLICK_KEYS) {
+    assert.doesNotMatch(handler, new RegExp(`['"]${cle}['"]`), `clé clic ${cle} dans lead-handler.js`);
+  }
+  const script = fs.readFileSync(path.join(root, site, 'script.js'), 'utf8');
+  assert.doesNotMatch(script, /lp_step_view/, 'script.js ne pousse plus lp_step_view');
+});
+
+test('v2 : le formulaire reste en haut sur mobile et la photo ne bloque rien', () => {
+  const html = fs.readFileSync(path.join(root, site, 'index.html'), 'utf8');
+  const css = fs.readFileSync(path.join(root, site, 'style.css'), 'utf8');
+  // La carte (qui contient le formulaire) est déclarée avant le texte d'accroche
+  // dans la grille, et l'ordre mobile la place en premier.
+  assert.ok(html.indexOf('hero-v2__card') < html.indexOf('hero-copy'), 'carte avant le texte');
+  assert.match(css, /\.hero-v2__card\s*\{\s*order:\s*1;/);
+  assert.match(css, /\.hero-copy\s*\{[^}]*order:\s*2/);
+  // La photo est un décor de fond : elle ne prend aucune place dans le flux.
+  assert.match(css, /\.hero-v2__photo\s*\{\s*position:\s*absolute/);
+  // Le premier écran doit être le questionnaire, pas un titre.
+  const premierChamp = html.indexOf('<form id="lp-form"');
+  assert.ok(premierChamp > 0 && premierChamp < html.indexOf('hero-copy'), 'le formulaire précède le texte');
+});
+
+test('v2 : parcours complet Q4=Non, utm transmis, aucun clic transmis', async () => {
+  const c = await setup();
+  try {
+    assert.equal(c.w.dataLayer, undefined, 'aucun dataLayer créé');
+    assert.equal(c.current().querySelector('.step__question').id, 'q1-title');
+    assert.equal(await next(c), 'q1-title', 'pas d’avance sans réponse');
+    await pick(c, 'reponse_1', 'Salarié');
+    assert.equal(await next(c), 'q2-title');
+    await pick(c, 'reponse_2', 'Oui');
+    assert.equal(await next(c), 'q3-title');
+    await pick(c, 'reponse_3', 'Oui');
+    assert.equal(await next(c), 'q4-title');
+    await pick(c, 'reponse_4', 'Non');
+    assert.equal(await next(c), 'q5-title', 'Q4a sautée quand Q4 = Non');
+    await pick(c, 'reponse_5', 'Réduire mes impôts');
+    assert.equal(await next(c), 'coords-title');
+
+    for (const [name, value] of Object.entries({ telephone: '0607080910', mail: 'marie@example.test', nom: 'Test', prenom: 'Marie' })) {
+      c.form.querySelector(`[name="${name}"]`).value = value;
+    }
+    c.form.querySelector('[name="consentement"]').checked = true;
+    c.form.querySelector('.sms-send').click(); await wait();
+    c.form.querySelector('.sms-code').value = '123456';
+    c.form.querySelector('.sms-check').click(); await wait();
+    assert.equal(c.w.smsVerification.estVerifie(), true);
+
+    c.form.dispatchEvent(new c.w.Event('submit', { bubbles: true, cancelable: true }));
+    await wait(120);
+
+    const crm = c.requests.find(r => r.kind === 'crm');
+    const sheet = c.requests.find(r => r.kind === 'sheet');
+    assert.ok(crm && sheet, 'CRM et Sheets appelés');
+    await wait(60);
+    const payload = JSON.parse(crm.text).payload;
+    assert.equal(payload.formId, 'r48163925408311w');
+    assert.ok(payload.id);
+    assert.equal(payload.data.utm_source, 'google');
+    assert.equal(payload.data.utm_campaign, 'patrimoine');
+    for (const cle of CLICK_KEYS) assert.ok(!(cle in payload.data), `payload sans ${cle}`);
+    const sheetKeys = [...sheet.body.keys()];
+    for (const cle of CLICK_KEYS) assert.ok(!sheetKeys.includes(cle), `Sheets sans ${cle}`);
+    assert.ok(sheetKeys.includes('utm_source'));
+
+    assert.equal(payload.data.reponse_1, 'Salarié');
+    assert.equal(payload.data.reponse_4, 'Non');
+    assert.equal(payload.data.reponse_4a, '');
+    assert.equal(payload.data.telephone_verifie, 'oui');
+    assert.equal(payload.data.qualification, 'qualifie');
+    assert.match(payload.data.autre_info_fj, /Situation professionnelle : Salarié/);
+    assert.equal(c.w.dataLayer, undefined);
+    assert.equal(c.w.document.getElementById('lp-confirmation').hidden, false);
+    assert.equal(c.form.getAttribute('data-submitted'), '1');
+  } finally { c.dom.window.close(); }
+});
+
+test('v2 : Q4=Oui affiche Q4a, le récap la reprend et le retour arrière fonctionne', async () => {
+  const c = await setup();
+  try {
+    await pick(c, 'reponse_1', 'Retraité'); await next(c);
+    await pick(c, 'reponse_2', 'Oui'); await next(c);
+    await pick(c, 'reponse_3', 'Oui'); await next(c);
+    await pick(c, 'reponse_4', 'Oui');
+    assert.equal(await next(c), 'q4a-title');
+    await pick(c, 'reponse_4a', 'De 300 € à 500 €');
+    assert.equal(await next(c), 'q5-title');
+    await pick(c, 'reponse_5', 'Préparer ma retraite');
+    assert.equal(await next(c), 'coords-title');
+
+    c.current().querySelector('[data-form="back-btn"]').click(); await wait();
+    assert.equal(c.current().querySelector('.step__question').id, 'q5-title');
+    c.current().querySelector('[data-form="back-btn"]').click(); await wait();
+    assert.equal(c.current().querySelector('.step__question').id, 'q4a-title');
+    c.current().querySelector('[data-form="back-btn"]').click(); await wait();
+    assert.equal(c.current().querySelector('.step__question').id, 'q4-title');
+  } finally { c.dom.window.close(); }
+});
+
+test('v2 : les six questions et les réponses sont identiques à la v1', () => {
+  const lire = fichier => {
+    const html = fs.readFileSync(path.join(root, fichier, 'index.html'), 'utf8');
+    const questions = [...html.matchAll(/<input type="hidden" name="(question_[^"]+)" value="([^"]*)"/g)]
+      .map(m => [m[1], m[2]]);
+    const reponses = [...html.matchAll(/<input class="choice__input" type="radio" name="(reponse_[^"]+)" value="([^"]*)"/g)]
+      .map(m => [m[1], m[2]]);
+    return { questions, reponses };
+  };
+  const v1 = lire('assurance-gestion-de-patrimoine');
+  const v2 = lire(site);
+  assert.deepEqual(v2.questions, v1.questions, 'intitulés question_N identiques');
+  assert.deepEqual(v2.reponses, v1.reponses, 'options de réponse identiques');
+  assert.equal(v2.questions.length, 6);
+});
+
+test('v2 : les images réelles existent et les scripts sont chargés dans l’ordre', () => {
+  const html = fs.readFileSync(path.join(root, site, 'index.html'), 'utf8');
+  const images = [...html.matchAll(/(?:src|href)="(img\/[^"]+\.(?:jpg|png))"/g)].map(m => m[1]);
+  for (const image of new Set(images)) {
+    assert.ok(fs.existsSync(path.join(root, site, image)), `image manquante : ${image}`);
+  }
+  assert.ok(images.some(i => i.startsWith('img/photos/')), 'au moins une photo éditoriale');
+  const ordre = ['script.js', 'lead-handler.js', 'verification-sms.js']
+    .map(nom => html.indexOf(nom)).filter(i => i >= 0);
+  assert.equal(ordre.length, 3, 'trois scripts présents');
+  assert.deepEqual(ordre, [...ordre].sort((a, b) => a - b), 'ordre script / lead-handler / sms');
+  const css = fs.readFileSync(path.join(root, site, 'style.css'), 'utf8');
+  const ouvertes = (css.match(/\{/g) || []).length;
+  const fermees = (css.match(/\}/g) || []).length;
+  assert.equal(ouvertes, fermees, 'accolades CSS équilibrées');
+});

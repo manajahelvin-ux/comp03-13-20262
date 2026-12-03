@@ -20,10 +20,11 @@ export Webflow, aucun jQuery, aucun `script.js` de 1,4 Mo.
 | `verification-sms.js` | Vérification du mobile par SMS (copie du module commun du dépôt) |
 | `fonts-global.css` + `fonts/` | Poppins auto-hébergée (aucun appel Google Fonts) |
 | `img/` | Logo Comparateur Pro (PNG), favicon |
+| `img/photos/` | 8 photos éditoriales réelles (Pexels, libres de droits), 2 tailles chacune |
 | `merci/index.html` | Confirmation stand-alone, `noindex, nofollow` |
 | `robots.txt`, `sitemap.xml` | Indexation de la LP, exclusion de `/merci/` |
 
-Poids total du dossier : **≈ 190 Ko** (hors polices : 6 fichiers woff2 ≈ 48 Ko).
+Poids total du dossier : **≈ 580 Ko** (dont ≈ 240 Ko de photos, 8 fichiers).
 Aucune requête bloquante hors Google Tag Manager.
 
 ## Questionnaire (strictement celui fourni)
@@ -50,6 +51,21 @@ Aucune requête bloquante hors Google Tag Manager.
 - `question_N` (libellé complet) et `reponse_N` sont transmis selon le schéma
   maison ; le récapitulatif `autre_info_fj` utilise des libellés courts
   (`data-short`) pour rester lisible dans le CRM.
+
+## Photographies
+
+Les visuels sont de vraies photos (aucune illustration abstraite), recadrées et
+compressées à deux largeurs pour rester légères sur mobile :
+
+| Fichier | Sujet | Source |
+|---|---|---|
+| `signature-960.jpg` / `signature-560.jpg` | signature d'un dossier (bandeau desktop) | Pexels — photo 8293700 |
+| `immobilier-880.jpg` / `-560.jpg` | remise de clés, achat immobilier | Pexels — photo 8293700 |
+| `transmission-880.jpg` / `-560.jpg` | couple senior et conseillère | Pexels — photo 8441778 |
+| `conseil-800.jpg` / `-520.jpg` | conseillère avec une cliente | Pexels — photo 8124195 |
+
+Chaque photo est servie en `srcset`/`sizes` avec `loading="lazy"`. Sur mobile, la
+photo du bandeau n'est pas affichée : le formulaire reste le premier élément.
 
 ## Identité CRM
 
