@@ -432,6 +432,11 @@
                       <input class="field__input" type="text" id="nom" name="nom" autocomplete="family-name" placeholder="Martin" required>
                       <span class="field__error" aria-live="polite"></span>
                     </div>
+                    <div class="field">
+                      <label class="field__label" for="code_postal">Code postal</label>
+                      <input class="field__input" type="text" id="code_postal" name="code_postal" autocomplete="postal-code" inputmode="numeric" pattern="[0-9]{5}" maxlength="5" placeholder="75008" required>
+                      <span class="field__error" aria-live="polite"></span>
+                    </div>
                     <div class="field field--wide">
                       <label class="field__label" for="mail">E-mail</label>
                       <input class="field__input" type="email" id="mail" name="mail" autocomplete="email" inputmode="email" placeholder="marie.martin@exemple.fr" required>
