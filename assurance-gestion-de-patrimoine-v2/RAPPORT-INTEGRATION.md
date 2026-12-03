@@ -109,12 +109,31 @@ la v1 ; présence des images et ordre des scripts.
 | `img/photos/immobilier-880.jpg` / `-560.jpg` | remise de clés | Pexels — photo 8293700 |
 | `img/photos/transmission-880.jpg` / `-560.jpg` | couple senior et conseillère | Pexels — photo 8441778 |
 
-## Champ « Société » (facultatif)
+## Champ « Société » (obligatoire)
 
-L'étape coordonnées comporte un champ **Société** facultatif (`name="societe"`,
-`autocomplete="organization"`, 120 caractères, sans `required`), placé après le
-code postal. `lead-handler.js` reprenait déjà `societe` (alias `entreprise`) :
-la valeur part au CRM dans `data.societe`, vide si le champ n'est pas rempli.
+L'étape coordonnées comporte un champ **Société** (`name="societe"`,
+`autocomplete="organization"`, 120 caractères), placé après le code postal.
+Il est **obligatoire** : `required` sur la balise et validation dans
+`lead-handler.js` (« Indiquez le nom de votre société. »). Tous les champs de
+l'étape coordonnées sont désormais obligatoires.
+
+## Réponses combinées transmises au CRM
+
+En plus des paires `question_1`/`reponse_1`, `question_2`/`reponse_2`…, le
+payload CRM porte un champ **`questions_reponses`** qui réunit toutes les
+questions et réponses du formulaire, une par ligne, dans l'ordre du parcours :
+
+```
+Situation professionnelle : Chef d'entreprise, salarié ou non salarié
+Bilan avec un expert : Oui
+Plus de 5 000 € à investir : Oui
+Épargne régulière : Oui
+Épargne mensuelle : De 200 € à 300 €
+Objectif principal : Investir dans l'immobilier
+```
+
+Le même contenu alimente `autre_info_fj` (déjà utilisé par le Sheet, colonne
+« enjeu ») et la colonne `questions_reponses` du Sheet.
 
 ## Bannière de consentement cookies
 

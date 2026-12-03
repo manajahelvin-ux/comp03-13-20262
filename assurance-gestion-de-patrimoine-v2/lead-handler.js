@@ -347,6 +347,10 @@ var GT_CONFIG = {
       if (reponse) recap.push(libelleCourtQuestion(champQuestion) + ' : ' + reponse);
     });
     data.autre_info_fj = recap.join('\n');
+    // Chaîne combinée « question_1 / reponse_1 / question_2 / … » exigée par
+    // le CRM : toutes les paires question/réponse du formulaire dans un
+    // seul champ lisible, en plus des champs question_N / reponse_N.
+    data.questions_reponses = recap.join('\n');
     // Qualification interne (jamais affichée) : veut être accompagné ET possède
     // plus de 5 000 € à investir. Sert au routage prioritaire côté CRM.
     data.qualification = (data.reponse_2 === 'Oui' && data.reponse_3 === 'Oui') ? 'qualifie' : 'non_qualifie';
@@ -422,6 +426,7 @@ var GT_CONFIG = {
       site: '',
       solution: clean(data.reponse_1 || '', 500),
       enjeu: clean(data.autre_info_fj || '', 500),
+      questions_reponses: clean(data.questions_reponses || data.autre_info_fj || '', 1500),
       qualification: data.qualification || ''
     };
     ['question_1', 'reponse_1', 'question_2', 'reponse_2', 'question_3', 'reponse_3',
@@ -487,13 +492,17 @@ var GT_CONFIG = {
     var prenom = fieldEl(form, 'prenom');
     var mail = fieldEl(form, 'mail');
     var phone = phoneEl || fieldEl(form, 'telephone');
+    var societe = fieldEl(form, 'societe');
     var consent = form.querySelector('input[name="consentement"]');
-    [nom, prenom, mail, phone].forEach(clearField);
+    [nom, prenom, mail, phone, societe].forEach(clearField);
     if (consent) { consent.removeAttribute('aria-invalid'); }
     if (!nom || clean(nom.value).length < 2) setField(nom, 'Indiquez votre nom (2 caractères minimum).');
     if (!prenom || clean(prenom.value).length < 2) setField(prenom, 'Indiquez votre prénom.');
     if (!mail || !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(String(mail.value).trim())) {
       setField(mail, 'Indiquez une adresse e-mail valide (ex. nom@domaine.fr).');
+    }
+    if (societe && clean(societe.value).length < 2) {
+      setField(societe, 'Indiquez le nom de votre société.');
     }
     var phoneValue = phone ? normalisePhone(phone.value) : '';
     if (!/^0[1-9]\d{8}$/.test(phoneValue)) {

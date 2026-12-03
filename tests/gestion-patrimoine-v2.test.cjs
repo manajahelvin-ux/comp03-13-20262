@@ -121,7 +121,7 @@ test('v2 : parcours complet Q4=Non, utm transmis, aucun clic transmis', async ()
     await pick(c, 'reponse_5', 'Réduire mes impôts');
     assert.equal(await next(c), 'coords-title');
 
-    for (const [name, value] of Object.entries({ telephone: '0607080910', mail: 'marie@example.test', nom: 'Test', prenom: 'Marie' })) {
+    for (const [name, value] of Object.entries({ telephone: '0607080910', mail: 'marie@example.test', nom: 'Test', prenom: 'Marie', societe: 'Test SAS' })) {
       c.form.querySelector(`[name="${name}"]`).value = value;
     }
     c.form.querySelector('[name="consentement"]').checked = true;
@@ -153,6 +153,10 @@ test('v2 : parcours complet Q4=Non, utm transmis, aucun clic transmis', async ()
     assert.equal(payload.data.telephone_verifie, 'oui');
     assert.equal(payload.data.qualification, 'qualifie');
     assert.match(payload.data.autre_info_fj, /Situation professionnelle : Salarié/);
+    // Chaîne combinée des paires question/réponse, exigée par le CRM.
+    assert.equal(payload.data.questions_reponses, payload.data.autre_info_fj);
+    assert.match(payload.data.questions_reponses, /Objectif principal : Réduire mes impôts/);
+    assert.equal(payload.data.societe, 'Test SAS');
     assert.equal(c.w.dataLayer, undefined);
     assert.equal(c.w.document.getElementById('lp-confirmation').hidden, false);
     assert.equal(c.form.getAttribute('data-submitted'), '1');
@@ -282,12 +286,16 @@ const lirePreferenceCookie = (w) => {
   return brut ? JSON.parse(decodeURIComponent(brut.slice(COOKIE_PREFS.length + 1))) : null;
 };
 
-test('v2 : société facultative, sans attribut required', () => {
+test('v2 : tous les champs de coordonnées sont obligatoires, Société comprise', () => {
   const html = fs.readFileSync(path.join(root, site, 'index.html'), 'utf8');
   const coords = html.slice(html.indexOf('fields--coords'));
   const bloc = coords.slice(0, coords.indexOf('consent'));
   assert.match(bloc, /name="societe"[^>]*autocomplete="organization"/);
-  assert.doesNotMatch(bloc, /name="societe"[^>]*required/);
+  assert.match(bloc, /name="societe"[^>]*required/);
+  assert.doesNotMatch(bloc, /facultatif/);
+  for (const nom of ['prenom', 'nom', 'code_postal', 'societe', 'mail', 'telephone']) {
+    assert.match(bloc, new RegExp(`name="${nom}"[^>]*required`), `${nom} obligatoire`);
+  }
   const ordre = ['prenom', 'nom', 'code_postal', 'societe', 'mail', 'telephone'].map((n) => bloc.indexOf(`name="${n}"`));
   assert.deepEqual(ordre, [...ordre].sort((a, b) => a - b), 'ordre logique des champs');
 });
