@@ -256,5 +256,19 @@ test('v2 : le bandeau assureurs défile (piste dupliquée, logos réels)', () =>
   assert.match(css, /\.ticker__track\s*\{[^}]*animation:[^}]*ticker-defile/);
   assert.match(css, /@keyframes ticker-defile/);
   assert.match(css, /animation-play-state:\s*paused/, 'pause au survol');
-  assert.match(css, /prefers-reduced-motion[^}]*\}\s*[\s\S]{0,300}\.ticker__track\s*\{\s*animation:\s*none/);
+  // Logos en grand format et en couleur : aucune désaturation, et une
+  // hauteur d'affichage généreuse y compris sur mobile.
+  assert.doesNotMatch(css, /\.ticker__logo[^{]*\{[^}]*grayscale/, 'logos en couleur');
+  assert.doesNotMatch(css, /\.ticker__logo[^{]*\{[^}]*opacity:\s*0?\.[0-9]/, 'logos pleinement opaques');
+  const hauteurs = [...css.matchAll(/\.ticker__logo\s*\{\s*height:\s*(\d+)px/g)].map(m => Number(m[1]));
+  assert.ok(hauteurs.length >= 3, 'une hauteur par palier d’écran');
+  assert.ok(Math.min(...hauteurs) >= 56, 'au moins 56 px sur mobile (avant : 38 px) : ' + hauteurs);
+  // Le MMA, logo compact, reçoit une taille optique supérieure.
+  assert.match(html, /class="ticker__logo ticker__logo--compact" src="img\/marques\/mma\.png"/);
+  assert.match(css, /\.ticker__logo--compact\s*\{\s*height:\s*\d+px/);
+  const repos = css.slice(css.indexOf('prefers-reduced-motion: reduce'));
+  const blocRepos = repos.slice(0, repos.indexOf('}'));
+  assert.match(css, /@media\s*\(prefers-reduced-motion:\s*reduce\)/, 'bloc mouvement réduit');
+  assert.match(repos.slice(0, 400), /\.ticker__track\s*\{\s*animation:\s*none/, 'ticker figé sans animation');
+  assert.ok(blocRepos.length > 0);
 });
