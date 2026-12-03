@@ -306,3 +306,57 @@ test(`${site} : assets locaux et page de confirmation dédiée`, () => {
   assert.ok(text.includes('../politique-de-confidentialite-donnees-personnelles/'));
   assert.ok(fs.existsSync(path.join(root, 'politique-de-confidentialite-donnees-personnelles', 'index.html')));
 });
+
+test(`${site} : grande photo de fond derrière le hero, décorative et légère`, () => {
+  const texte = html();
+  const css = fs.readFileSync(path.join(dossier, 'style.css'), 'utf8');
+  // Le fond est un vrai <picture> avec une image mobile dédiée.
+  assert.match(texte, /<div class="hero__bg" aria-hidden="true">/);
+  assert.match(texte, /<source media="\(max-width: 640px\)" srcset="img\/hero\/hero-mobile\.jpg">/);
+  for (const fichier of ['hero-2200.jpg', 'hero-1400.jpg', 'hero-900.jpg', 'hero-mobile.jpg']) {
+    assert.ok(fs.existsSync(path.join(dossier, 'img/hero', fichier)), 'image manquante : ' + fichier);
+  }
+  // Décor positionné en absolu + voile pour la lisibilité du texte.
+  assert.match(css, /\.hero__bg\s*\{[^}]*position:\s*absolute/);
+  assert.match(css, /\.hero__bg::after\s*\{[^}]*linear-gradient/);
+  assert.match(css, /\.hero\s*\{[^}]*url\('img\/hero\/hero-900\.jpg'\)/);
+  // La photo du hero n'est plus une petite vignette dans la colonne de texte.
+  assert.doesNotMatch(texte, /class="hero__media"/);
+});
+
+test(`${site} : la réponse choisie fait avancer seule`, async () => {
+  const c = await setup();
+  try {
+    c.pick('reponse_1', 'Salarié');
+    await wait(120);
+    assert.equal(c.current(), 'q1-title', 'pas d’avance instantanée');
+    await wait(320);
+    assert.equal(c.current(), 'q2-title', 'avance automatique');
+    c.pick('reponse_2', 'Oui'); await wait(440);
+    assert.equal(c.current(), 'q3-title');
+    // Les coordonnées ne partent jamais toutes seules.
+    c.pick('reponse_3', 'Oui'); await wait(440);
+    c.pick('reponse_4', 'Non'); await wait(440);
+    assert.equal(c.current(), 'q5-title');
+    c.pick('reponse_5', 'Réduire mes impôts'); await wait(440);
+    assert.equal(c.current(), 'coords-title');
+    c.fill({ telephone: '0607080910' });
+    await wait(500);
+    assert.equal(c.current(), 'coords-title');
+  } finally { c.dom.window.close(); }
+});
+
+test(`${site} : étape 7 — champs alignés sur deux colonnes, e-mail et téléphone pleine largeur`, () => {
+  const texte = html();
+  const css = fs.readFileSync(path.join(dossier, 'style.css'), 'utf8');
+  const coords = texte.slice(texte.indexOf('class="fields fields--2 fields--coords"'));
+  const bloc = coords.slice(0, coords.indexOf('consent'));
+  assert.equal((bloc.match(/class="field"/g) || []).length, 2, 'prénom et nom en colonnes');
+  assert.equal((bloc.match(/class="field field--wide"/g) || []).length, 2, 'e-mail et téléphone pleine largeur');
+  const ordre = ['prenom', 'nom', 'mail', 'telephone'].map((n) => bloc.indexOf(`name="${n}"`));
+  assert.deepEqual(ordre, [...ordre].sort((a, b) => a - b), 'ordre logique des champs');
+  assert.match(css, /\.fields--coords \.field--wide\s*\{\s*grid-column:\s*1 \/ -1/);
+  assert.match(css, /\.field\s*\{[^}]*grid-template-rows:\s*auto auto auto/, 'libellé / champ / erreur alignés');
+  assert.match(css, /\.field__input\s*\{[^}]*min-height:\s*48px/);
+  assert.match(css, /\.nav-buttons \.btn\s*\{\s*flex:\s*1 1 auto/, 'boutons de même largeur');
+});

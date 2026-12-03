@@ -96,17 +96,41 @@ a:hover { color: var(--blue-dark); }
 /* -------------------------------------------------------- hero + photo */
 .hero-v2 {
   position: relative;
-  background: #dfe4ea;
+  background: #0d1d31;
   isolation: isolate;
+  overflow: hidden;
 }
-.hero-v2__photo {
-  position: absolute; inset: 0;
+/* Photo du hero en décor absolu : elle ne pousse jamais la carte. */
+.hero-v2__media {
+  position: absolute;
+  inset: 0;
+  z-index: 0;          /* au-dessus du fond, derrière la carte (z-index 1) */
+  pointer-events: none;
+}
+.hero-v2__media picture {
+  display: block;      /* <picture> est inline par défaut : il doit remplir le cadre */
+  width: 100%;
+  height: 100%;
+}
+.hero-v2__media img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 78% 40%;
+}
+/* Voile plus dense à gauche : le texte garde un contraste confortable
+   même sur les zones claires de la photo (mobile comme desktop). */
+.hero-v2__media::after {
+  content: "";
+  position: absolute;
+  inset: 0;
   background:
-    linear-gradient(90deg, rgba(8, 24, 44, 0.18) 0%, rgba(8, 24, 44, 0.05) 45%, rgba(8, 24, 44, 0.42) 100%),
-    url('img/hero-v2-900.jpg') center right / cover no-repeat;
+    linear-gradient(180deg, rgba(6, 17, 32, 0.94) 0%, rgba(6, 17, 32, 0.86) 40%, rgba(6, 17, 32, 0.72) 100%);
 }
 .hero-v2__shell {
   position: relative;
+  z-index: 1;
   display: grid;
   grid-template-columns: 1fr;
   gap: 0;
@@ -166,39 +190,52 @@ a:hover { color: var(--blue-dark); }
 .card-foot svg { color: var(--blue); flex: 0 0 15px; }
 
 /* Texte d'accroche */
-.hero-copy { order: 2; padding: 26px 2px 4px; color: #10233b; }
+.hero-copy { order: 2; padding: 30px 2px 6px; color: #fff; }
 .hero-copy h1 {
-  margin: 0 0 10px;
+  margin: 0 0 12px;
   font-family: var(--font-head);
-  font-size: clamp(25px, 5.6vw, 40px);
-  line-height: 1.14; font-weight: 700; letter-spacing: -0.01em;
-  color: #0a1a2e;
-  text-shadow: 0 1px 14px rgba(255, 255, 255, 0.55);
+  font-size: clamp(27px, 6vw, 44px);
+  line-height: 1.12; font-weight: 700; letter-spacing: -0.015em;
+  color: #fff;
+  text-wrap: balance;
+}
+.hero-copy h1 em {
+  font-style: normal;
+  color: #ffd84d;
 }
 .hero-copy__lead {
-  margin: 0 0 14px;
-  font-size: 15px; line-height: 1.6;
-  color: #12253d;
+  margin: 0 0 18px;
+  font-size: 15.5px; line-height: 1.62;
+  color: #e7eef8;
   max-width: 470px;
-  text-shadow: 0 1px 12px rgba(255, 255, 255, 0.6);
 }
 .hero-copy__list {
   list-style: none; margin: 0; padding: 0;
-  display: grid; gap: 7px;
+  display: grid; gap: 9px;
 }
 .hero-copy__list li {
-  display: flex; gap: 8px; align-items: flex-start;
-  font-size: 13.5px; color: #10233b;
-  text-shadow: 0 1px 10px rgba(255, 255, 255, 0.65);
+  display: flex; gap: 9px; align-items: flex-start;
+  font-size: 14px; line-height: 1.5; color: #f2f6fc;
 }
-.hero-copy__list svg { flex: 0 0 18px; margin-top: 1px; color: var(--blue); }
+.hero-copy__list strong { color: #fff; }
+.hero-copy__list svg { flex: 0 0 18px; margin-top: 2px; color: #ffd84d; }
 
 /* ------------------------------------------------------------ formulaire */
 .lp-form { position: relative; }
 .steps { padding: 8px 0 0; }
 
 .step { display: none; }
-.step.is-active { display: block; }
+.step.is-active {
+  display: block;
+  animation: step-in 0.26s ease both;
+}
+@keyframes step-in {
+  from { opacity: 0; transform: translateY(7px); }
+  to   { opacity: 1; transform: none; }
+}
+/* Avancement automatique : la coche marque le coup avant le changement
+   de question, pour que la sélection soit perceptible. */
+.choice.is-selected .choice__mark::after { transition: transform 0.16s ease; }
 
 .step__question {
   margin: 0 0 12px;
@@ -251,9 +288,16 @@ a:hover { color: var(--blue-dark); }
 .choices.is-invalid .choice { border-color: #e6b3b3; }
 
 /* champs de coordonnées */
-.fields { display: grid; gap: 10px; }
+.fields { display: grid; gap: 10px; align-items: start; }
 .fields--2 { grid-template-columns: 1fr; }
-.field { display: grid; gap: 4px; }
+.field { display: grid; gap: 4px; min-width: 0; grid-template-rows: auto auto auto; }
+/* Étape 6 : e-mail et téléphone sur toute la largeur, libellés et champs
+   alignés sur la même grille que les deux colonnes du haut. */
+.fields--coords .field__label { white-space: nowrap; }
+.fields--coords .field__input { width: 100%; }
+@media (min-width: 560px) {
+  .fields--coords .field--wide { grid-column: 1 / -1; }
+}
 .field__label {
   font-family: var(--font-head);
   font-size: 12.5px; font-weight: 600; color: var(--ink);
@@ -343,21 +387,64 @@ a:hover { color: var(--blue-dark); }
 .sms-verification .sms-code { border-radius: var(--radius) !important; }
 
 /* --------------------------------------------------------- assureurs */
-.partners { border-bottom: 1px solid #eef0f3; background: #fff; }
-.partners__inner { padding: 18px; }
+/* Bandeau défilant continu, sur le modèle du ticker de
+   assurance-tns-pro-v2-adw : piste dupliquée, translation linéaire. */
+.partners { border-bottom: 1px solid #eef0f3; background: #fff; overflow: hidden; }
+.partners__inner { padding: 20px 0 22px; }
 .partners__label {
-  margin: 0 0 10px;
-  font-size: 11px; font-weight: 600; letter-spacing: 0.08em;
-  text-transform: uppercase; color: var(--muted); text-align: center;
-}
-.partners__names {
-  display: flex; flex-wrap: wrap; justify-content: center;
-  gap: 10px 26px;
-}
-.partners__names span {
+  margin: 0 0 12px;
   font-family: var(--font-head);
-  font-size: 15px; font-weight: 700; letter-spacing: 0.01em;
-  color: #9aa3ae;
+  font-size: 12px; font-weight: 600; letter-spacing: 0.06em;
+  color: #2b3440; text-align: center;
+}
+.ticker {
+  position: relative;
+  width: 100%;
+  overflow: hidden;
+  /* dégradé latéral : les logos entrent et sortent en douceur */
+  -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 6%, #000 94%, transparent 100%);
+          mask-image: linear-gradient(90deg, transparent 0, #000 6%, #000 94%, transparent 100%);
+}
+.ticker__track {
+  display: flex;
+  width: max-content;
+  animation: ticker-defile 34s linear infinite;
+  will-change: transform;
+}
+.ticker__group {
+  display: flex;
+  align-items: center;
+  flex: none;
+  gap: 0 46px;
+  padding-right: 46px;
+}
+.ticker__logo {
+  height: 38px;
+  width: auto;
+  flex: none;
+  object-fit: contain;
+  opacity: 0.9;
+  filter: grayscale(1);
+  transition: filter 0.2s ease, opacity 0.2s ease;
+}
+.ticker__logo:hover { filter: none; opacity: 1; }
+/* Pause au survol / au focus clavier, et respect de prefers-reduced-motion. */
+.ticker:hover .ticker__track,
+.ticker:focus-within .ticker__track { animation-play-state: paused; }
+@keyframes ticker-defile {
+  from { transform: translate3d(0, 0, 0); }
+  to   { transform: translate3d(-50%, 0, 0); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ticker__track { animation: none; }
+  .ticker { overflow-x: auto; }
+  .ticker__group[aria-hidden="true"] { display: none; }
+}
+@media (min-width: 900px) {
+  .partners__inner { padding: 24px 0 26px; }
+  .ticker__group { gap: 0 64px; padding-right: 64px; }
+  .ticker__logo { height: 44px; }
+  .ticker__track { animation-duration: 40s; }
 }
 
 /* ------------------------------------------------------------ bandeaux */
@@ -501,14 +588,25 @@ a:hover { color: var(--blue-dark); }
 
 @media (min-width: 900px) {
   :root { --header-h: 70px; }
+
+  /* Desktop : les personnes de la photo occupent la bande centrale
+     (≈41–63 % de la largeur). Le voile est donc dense à gauche, sous le
+     texte, puis volontairement plus clair dans cette bande pour que les
+     visages restent lisibles entre le titre et la carte. */
+  .hero-v2__media img { object-position: 60% 38%; }
+  .hero-v2__media::after {
+    background:
+      linear-gradient(96deg,
+        rgba(6, 17, 32, 0.93) 0%,
+        rgba(6, 17, 32, 0.86) 28%,
+        rgba(6, 17, 32, 0.52) 44%,
+        rgba(6, 17, 32, 0.30) 58%,
+        rgba(6, 17, 32, 0.34) 72%,
+        rgba(6, 17, 32, 0.46) 100%);
+  }
   .lp-header__brand img { width: 172px; }
 
-  .hero-v2 { min-height: 560px; }
-  .hero-v2__photo {
-    background:
-      linear-gradient(90deg, rgba(8, 24, 44, 0.12) 0%, rgba(8, 24, 44, 0) 40%, rgba(8, 24, 44, 0.5) 100%),
-      url('img/hero-v2.jpg') right center / cover no-repeat;
-  }
+  .hero-v2 { min-height: 580px; }
   .hero-v2__shell {
     grid-template-columns: minmax(0, 1fr) 550px;
     gap: 40px;
@@ -527,7 +625,7 @@ a:hover { color: var(--blue-dark); }
   .step__question { font-size: 19px; }
   .choice { min-height: 46px; padding: 10px 14px; font-size: 14px; }
 
-  .partners__inner { padding: 22px 24px; }
+  .partners__inner { padding: 24px 0 26px; }
   .band { padding: 52px 0; }
   .cards { grid-template-columns: repeat(3, 1fr); gap: 16px; }
   .photo-duo__item img { height: 320px; }
