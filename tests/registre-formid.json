@@ -94,6 +94,11 @@
   "categorie": 117,
   "libelle": "Sécurité De Locaux"
  },
+ "assurance-gestion-de-patrimoine": {
+  "formId": "p31854860271594g",
+  "categorie": 462,
+  "libelle": "Assurances"
+ },
  "assurance-iard-v2": {
   "formId": "f21802735560905j",
   "categorie": 117,
