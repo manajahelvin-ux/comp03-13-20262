@@ -197,8 +197,14 @@ test(`${site} : coordonnées, consentement RGPD, SMS et confirmation de livraiso
     c.submit(); await wait();
     assert.equal(c.requests.length, 0);
     assert.match(c.document.getElementById('lp-form-status').textContent, /nom/i);
+    // Société obligatoire (le reste est valide pour isoler le message).
+    c.fill({ prenom: 'Marie', nom: 'Martin', mail: 'marie@example.test', telephone: '0607080910' });
+    c.submit(); await wait();
+    assert.equal(c.requests.length, 0);
+    assert.match(c.document.getElementById('lp-form-status').textContent, /société/i);
+    assert.equal(c.coords().querySelector('[name="societe"]').getAttribute('aria-invalid'), 'true');
     // E-mail et téléphone invalides.
-    c.fill({ prenom: 'Marie', nom: 'Martin', mail: 'marie@example', telephone: '0102' });
+    c.fill({ societe: 'Dupont Conseil', mail: 'marie@example', telephone: '0102' });
     c.submit(); await wait();
     assert.equal(c.requests.length, 0);
     assert.match(c.document.getElementById('lp-form-status').textContent, /e-mail/i);
@@ -252,10 +258,16 @@ test(`${site} : coordonnées, consentement RGPD, SMS et confirmation de livraiso
     assert.equal(payload.data.msclkid, 'ms-1');
     assert.equal(payload.data.utm_campaign, 'patrimoine');
     assert.match(payload.data.autre_info_fj, /Épargne mensuelle : De 300 € à 500 €/);
+    // Chaîne combinée : les paires question/réponse dans un seul champ.
+    assert.match(payload.data.questions_reponses, /Situation professionnelle : Salarié/);
+    assert.match(payload.data.questions_reponses, /Objectif principal : Préparer ma retraite/);
+    assert.equal(payload.data.questions_reponses.split('\n').length, 6, 'six paires question/réponse');
+    assert.equal(payload.data.societe, 'Dupont Conseil');
     const sheet = c.requests.filter((r) => r.kind === 'sheet').at(-1).body;
     assert.equal(sheet.get('telephone_verifie'), 'oui');
     assert.equal(sheet.get('reponse_5'), 'Préparer ma retraite');
     assert.equal(sheet.get('solution'), 'Salarié');
+    assert.match(sheet.get('questions_reponses'), /Situation professionnelle : Salarié/);
   } finally { c.dom.window.close(); }
 });
 
@@ -265,7 +277,7 @@ test(`${site} : honeypot silencieux et qualification des réponses faibles`, asy
     assert.equal(c.w.lpLead.preview().payload.data.qualification, 'non_qualifie');
     c.form.querySelector('[name="website"]').value = 'spam';
     await parcoursJusquAuxCoordonnees(c);
-    c.fill({ prenom: 'Paul', nom: 'Durand', mail: 'paul@example.test', telephone: '0708091011' });
+    c.fill({ prenom: 'Paul', nom: 'Durand', societe: 'Durand SAS', mail: 'paul@example.test', telephone: '0708091011' });
     c.form.querySelector('[name="consentement"]').checked = true;
     await verifySms(c);
     c.submit(); await wait(80);
@@ -361,11 +373,15 @@ test(`${site} : étape 7 — champs alignés sur deux colonnes, e-mail et télé
   assert.match(bloc, /name="code_postal"[^>]*pattern="\[0-9\]\{5\}"/);
   assert.match(bloc, /name="code_postal"[^>]*maxlength="5"/);
   assert.match(bloc, /name="code_postal"[^>]*required/);
-  // Société : facultative (aucun `required` sur la balise), autocomplétion dédiée.
+  // Société : obligatoire, autocomplétion dédiée, plus de mention « facultatif ».
   assert.match(bloc, /name="societe"[^>]*autocomplete="organization"/);
-  assert.doesNotMatch(bloc, /name="societe"[^>]*required/);
-  assert.match(bloc, /for="societe">Société/);
-  assert.match(bloc, /facultatif/);
+  assert.match(bloc, /name="societe"[^>]*required/);
+  assert.match(bloc, /for="societe">Société</);
+  assert.doesNotMatch(bloc, /facultatif/);
+  // Tous les champs de l'étape coordonnées sont obligatoires.
+  for (const nom of ['prenom', 'nom', 'code_postal', 'societe', 'mail', 'telephone']) {
+    assert.match(bloc, new RegExp(`name="${nom}"[^>]*required`), `${nom} obligatoire`);
+  }
   assert.match(css, /\.fields--coords \.field--wide\s*\{\s*grid-column:\s*1 \/ -1/);
   assert.match(css, /\.field\s*\{[^}]*grid-template-rows:\s*auto auto auto/, 'libellé / champ / erreur alignés');
   assert.match(css, /\.field__input\s*\{[^}]*min-height:\s*48px/);
