@@ -351,10 +351,15 @@ test(`${site} : étape 7 — champs alignés sur deux colonnes, e-mail et télé
   const css = fs.readFileSync(path.join(dossier, 'style.css'), 'utf8');
   const coords = texte.slice(texte.indexOf('class="fields fields--2 fields--coords"'));
   const bloc = coords.slice(0, coords.indexOf('consent'));
-  assert.equal((bloc.match(/class="field"/g) || []).length, 2, 'prénom et nom en colonnes');
+  assert.equal((bloc.match(/class="field"/g) || []).length, 3, 'prénom, nom et code postal en colonnes');
   assert.equal((bloc.match(/class="field field--wide"/g) || []).length, 2, 'e-mail et téléphone pleine largeur');
-  const ordre = ['prenom', 'nom', 'mail', 'telephone'].map((n) => bloc.indexOf(`name="${n}"`));
+  const ordre = ['prenom', 'nom', 'code_postal', 'mail', 'telephone'].map((n) => bloc.indexOf(`name="${n}"`));
   assert.deepEqual(ordre, [...ordre].sort((a, b) => a - b), 'ordre logique des champs');
+  // Code postal : 5 chiffres, saisie numérique, autocomplétion attendue.
+  assert.match(bloc, /name="code_postal"[^>]*autocomplete="postal-code"/);
+  assert.match(bloc, /name="code_postal"[^>]*pattern="\[0-9\]\{5\}"/);
+  assert.match(bloc, /name="code_postal"[^>]*maxlength="5"/);
+  assert.match(bloc, /name="code_postal"[^>]*required/);
   assert.match(css, /\.fields--coords \.field--wide\s*\{\s*grid-column:\s*1 \/ -1/);
   assert.match(css, /\.field\s*\{[^}]*grid-template-rows:\s*auto auto auto/, 'libellé / champ / erreur alignés');
   assert.match(css, /\.field__input\s*\{[^}]*min-height:\s*48px/);
