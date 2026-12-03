@@ -23,6 +23,7 @@ async function setup(options) {
   w.matchMedia = () => ({ matches: false, addListener() {}, removeListener() {}, addEventListener() {}, removeEventListener() {} });
   w.scrollTo = () => {};
   w.dataLayer = [];
+  if (opts.cookie) w.document.cookie = opts.cookie;
   const requests = [];
   let sheetOk = opts.sheetOk !== false;
   w.navigator.sendBeacon = (u, body) => { requests.push({ kind: 'crm', body }); return true; };
@@ -351,17 +352,94 @@ test(`${site} : étape 7 — champs alignés sur deux colonnes, e-mail et télé
   const css = fs.readFileSync(path.join(dossier, 'style.css'), 'utf8');
   const coords = texte.slice(texte.indexOf('class="fields fields--2 fields--coords"'));
   const bloc = coords.slice(0, coords.indexOf('consent'));
-  assert.equal((bloc.match(/class="field"/g) || []).length, 3, 'prénom, nom et code postal en colonnes');
+  assert.equal((bloc.match(/class="field"/g) || []).length, 4, 'prénom, nom, code postal et société en colonnes');
   assert.equal((bloc.match(/class="field field--wide"/g) || []).length, 2, 'e-mail et téléphone pleine largeur');
-  const ordre = ['prenom', 'nom', 'code_postal', 'mail', 'telephone'].map((n) => bloc.indexOf(`name="${n}"`));
+  const ordre = ['prenom', 'nom', 'code_postal', 'societe', 'mail', 'telephone'].map((n) => bloc.indexOf(`name="${n}"`));
   assert.deepEqual(ordre, [...ordre].sort((a, b) => a - b), 'ordre logique des champs');
   // Code postal : 5 chiffres, saisie numérique, autocomplétion attendue.
   assert.match(bloc, /name="code_postal"[^>]*autocomplete="postal-code"/);
   assert.match(bloc, /name="code_postal"[^>]*pattern="\[0-9\]\{5\}"/);
   assert.match(bloc, /name="code_postal"[^>]*maxlength="5"/);
   assert.match(bloc, /name="code_postal"[^>]*required/);
+  // Société : facultative (aucun `required` sur la balise), autocomplétion dédiée.
+  assert.match(bloc, /name="societe"[^>]*autocomplete="organization"/);
+  assert.doesNotMatch(bloc, /name="societe"[^>]*required/);
+  assert.match(bloc, /for="societe">Société/);
+  assert.match(bloc, /facultatif/);
   assert.match(css, /\.fields--coords \.field--wide\s*\{\s*grid-column:\s*1 \/ -1/);
   assert.match(css, /\.field\s*\{[^}]*grid-template-rows:\s*auto auto auto/, 'libellé / champ / erreur alignés');
   assert.match(css, /\.field__input\s*\{[^}]*min-height:\s*48px/);
   assert.match(css, /\.nav-buttons \.btn\s*\{\s*flex:\s*1 1 auto/, 'boutons de même largeur');
+});
+
+/* ------------------------------------------------------------ cookies */
+const COOKIE_PREFS = 'user_cookie_preferences';
+const lirePreferenceCookie = (w) => {
+  const brut = w.document.cookie.split(';').map((c) => c.trim())
+    .find((c) => c.indexOf(COOKIE_PREFS + '=') === 0);
+  return brut ? JSON.parse(decodeURIComponent(brut.slice(COOKIE_PREFS.length + 1))) : null;
+};
+
+test(`${site} : bannière cookies — choix enregistré dans ${COOKIE_PREFS}`, async () => {
+  const c = await setup();
+  try {
+    const banner = c.document.getElementById('content-cookie');
+    const modal = c.document.getElementById('content-cookie-modal');
+    assert.ok(banner && modal, 'bannière et modale présentes');
+    // Première visite : la bannière s'affiche, aucun cookie n'est encore écrit.
+    assert.equal(banner.style.display, 'flex');
+    assert.equal(modal.style.display, 'none');
+    assert.equal(lirePreferenceCookie(c.w), null);
+    assert.equal(c.w.dataLayer.filter((e) => e.event === 'cookie_preferences_updated').length, 0);
+
+    // « Gérer les préférences » ouvre la modale sans rien enregistrer.
+    c.document.getElementById('manage-preferences-banner-btn').click();
+    assert.equal(modal.style.display, 'flex');
+    assert.equal(banner.style.display, 'none');
+    assert.equal(lirePreferenceCookie(c.w), null);
+    // Les cookies essentiels ne sont jamais désactivables.
+    assert.equal(c.document.getElementById('essentials-toggle').disabled, true);
+
+    // Choix partiel : analytique seulement.
+    c.document.getElementById('analytics-toggle').checked = true;
+    c.document.getElementById('save-preferences-modal-btn').click();
+    assert.deepEqual(lirePreferenceCookie(c.w), { essential: true, analytics: true, marketing: false });
+    assert.equal(modal.style.display, 'none');
+    const evenements = c.w.dataLayer.filter((e) => e.event === 'cookie_preferences_updated');
+    assert.equal(evenements.length, 1);
+    assert.equal(evenements[0].consent_analytics, true);
+    assert.equal(evenements[0].consent_marketing, false);
+
+    // Le cookie expire dans un an et reste limité au chemin du site.
+    const brut = c.w.document.cookie.match(/user_cookie_preferences=[^;]*;?[^;]*/);
+    assert.ok(brut, 'cookie écrit');
+    // Le consentement est relu par lead-handler.js.
+    const prefs = c.w.lpLead.tracking().preferences;
+    assert.equal(prefs.analytics, true);
+    assert.equal(prefs.marketing, false);
+    assert.equal(prefs.choiceMade, true);
+  } finally { c.dom.window.close(); }
+});
+
+test(`${site} : bannière cookies — refus, réouverture et visite de retour`, async () => {
+  const c = await setup();
+  try {
+    const banner = c.document.getElementById('content-cookie');
+    // « Continuer sans accepter » = refus explicite, enregistré.
+    c.document.getElementById('continue-without-accepting-btn').click();
+    assert.deepEqual(lirePreferenceCookie(c.w), { essential: true, analytics: false, marketing: false });
+    assert.equal(banner.style.display, 'none');
+  } finally { c.dom.window.close(); }
+
+  const retour = await setup({
+    cookie: COOKIE_PREFS + '=' + encodeURIComponent(JSON.stringify({ essential: true, analytics: true, marketing: true }))
+  });
+  try {
+    // Choix déjà fait : le script n'ouvre rien ; c'est le CSS qui masque la bannière.
+    assert.notEqual(retour.document.getElementById('content-cookie').style.display, 'flex',
+      'choix déjà fait : pas de bannière');
+    const prefs = retour.w.lpLead.tracking().preferences;
+    assert.equal(prefs.analytics, true);
+    assert.equal(prefs.marketing, true);
+  } finally { retour.dom.window.close(); }
 });

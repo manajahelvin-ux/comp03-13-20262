@@ -11,6 +11,9 @@
    3. Défilement vers le formulaire avec compensation du header collant.
    4. Version 2 sans balisage : aucun événement de mesure d'étape.
    5. Année du pied de page.
+   6. Bannière de consentement cookies (cookie `user_cookie_preferences`,
+      365 jours). Aucun événement de mesure n'est émis, conformément
+      au contrat de la v2.
    ===================================================================== */
 (function () {
   'use strict';
@@ -93,4 +96,117 @@
   /* ---------- 6. Pied de page ---------- */
   var year = document.getElementById('year');
   if (year) year.textContent = new Date().getFullYear();
+
+  /* ---------- 7. Bannière de consentement cookies ---------- */
+  /* Reprise de la bannière de l'originale Comparateur Pro, aux couleurs de la
+     v2. Le choix est enregistré dans `user_cookie_preferences` (365 jours),
+     cookie déjà lu par lead-handler.js. Aucune balise de mesure n'est appelée
+     ici : la v2 reste sans suivi. */
+  var COOKIE_NAME = 'user_cookie_preferences';
+  var COOKIE_DAYS = 365;
+
+  function setCookie(name, value, days) {
+    var expires = '';
+    if (days) {
+      var date = new Date();
+      date.setTime(date.getTime() + days * 24 * 60 * 60 * 1000);
+      expires = '; expires=' + date.toUTCString();
+    }
+    document.cookie = name + '=' + value + expires + '; path=/; SameSite=Lax';
+  }
+  function getCookie(name) {
+    var parts = document.cookie.split(';');
+    for (var i = 0; i < parts.length; i++) {
+      var c = parts[i].trim();
+      if (c.indexOf(name + '=') === 0) return c.slice(name.length + 1);
+    }
+    return null;
+  }
+  function lireChoix() {
+    var brut = getCookie(COOKIE_NAME);
+    if (!brut) return null;
+    try {
+      var p = JSON.parse(brut);
+      return { essential: true, analytics: p.analytics === true, marketing: p.marketing === true };
+    } catch (e) {
+      return null;
+    }
+  }
+  function enregistrerPreferences(preferences) {
+    var choix = {
+      essential: true,
+      analytics: preferences.analytics === true,
+      marketing: preferences.marketing === true
+    };
+    setCookie(COOKIE_NAME, encodeURIComponent(JSON.stringify(choix)), COOKIE_DAYS);
+    fermerTout();
+  }
+
+  var cookieBanner = document.getElementById('content-cookie');
+  var cookieModal = document.getElementById('content-cookie-modal');
+  var acceptAllBannerBtn = document.getElementById('accept-all-banner-btn');
+  var continueWithoutAcceptingBtn = document.getElementById('continue-without-accepting-btn');
+  var managePreferencesBannerBtn = document.getElementById('manage-preferences-banner-btn');
+  var savePreferencesModalBtn = document.getElementById('save-preferences-modal-btn');
+  var acceptAllModalBtn = document.getElementById('accept-all-modal-btn');
+  var refuseAllModalBtn = document.getElementById('refuse-all-modal-btn');
+  var modalCloseBtn = document.getElementById('modal-close-btn');
+  var analyticsToggle = document.getElementById('analytics-toggle');
+  var marketingToggle = document.getElementById('marketing-toggle');
+  var essentialsToggle = document.getElementById('essentials-toggle');
+
+  if (cookieBanner) {
+    if (essentialsToggle) essentialsToggle.disabled = true;
+
+    var fermerTout = function () {
+      if (cookieBanner) cookieBanner.style.display = 'none';
+      if (cookieModal) cookieModal.style.display = 'none';
+      document.body.style.overflow = '';
+    };
+    var ouvrirBanniere = function () {
+      if (cookieBanner) cookieBanner.style.display = 'flex';
+      if (cookieModal) cookieModal.style.display = 'none';
+      document.body.style.overflow = 'hidden';
+    };
+    var ouvrirModal = function () {
+      var choix = lireChoix() || { analytics: false, marketing: false };
+      if (analyticsToggle) analyticsToggle.checked = choix.analytics === true;
+      if (marketingToggle) marketingToggle.checked = choix.marketing === true;
+      if (cookieModal) cookieModal.style.display = 'flex';
+      if (cookieBanner) cookieBanner.style.display = 'none';
+      document.body.style.overflow = 'hidden';
+    };
+    var preferencesUI = function () {
+      return {
+        essential: true,
+        analytics: analyticsToggle ? analyticsToggle.checked : false,
+        marketing: marketingToggle ? marketingToggle.checked : false
+      };
+    };
+
+    // Première visite : la bannière s'affiche ; choix déjà enregistré : rien.
+    if (!getCookie(COOKIE_NAME)) ouvrirBanniere();
+
+    if (acceptAllBannerBtn) acceptAllBannerBtn.addEventListener('click', function () {
+      enregistrerPreferences({ analytics: true, marketing: true });
+    });
+    if (continueWithoutAcceptingBtn) continueWithoutAcceptingBtn.addEventListener('click', function (event) {
+      event.preventDefault();
+      enregistrerPreferences({ analytics: false, marketing: false });
+    });
+    if (managePreferencesBannerBtn) managePreferencesBannerBtn.addEventListener('click', ouvrirModal);
+    if (savePreferencesModalBtn) savePreferencesModalBtn.addEventListener('click', function () {
+      enregistrerPreferences(preferencesUI());
+    });
+    if (acceptAllModalBtn) acceptAllModalBtn.addEventListener('click', function () {
+      enregistrerPreferences({ analytics: true, marketing: true });
+    });
+    if (refuseAllModalBtn) refuseAllModalBtn.addEventListener('click', function () {
+      enregistrerPreferences({ analytics: false, marketing: false });
+    });
+    if (modalCloseBtn) modalCloseBtn.addEventListener('click', function () {
+      // Fermer sans choisir ramène à la bannière : aucun cookie n'est écrit.
+      if (getCookie(COOKIE_NAME)) fermerTout(); else ouvrirBanniere();
+    });
+  }
 })();

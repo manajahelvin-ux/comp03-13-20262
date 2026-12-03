@@ -366,6 +366,11 @@
                     <input class="field__input" type="text" id="code_postal" name="code_postal" autocomplete="postal-code" inputmode="numeric" pattern="[0-9]{5}" maxlength="5" placeholder="75008" required>
                     <span class="field__error" aria-live="polite"></span>
                   </div>
+                  <div class="field">
+                    <label class="field__label" for="societe">Société <span class="field__opt">(facultatif)</span></label>
+                    <input class="field__input" type="text" id="societe" name="societe" autocomplete="organization" placeholder="Ex. Dupont Conseil" maxlength="120">
+                    <span class="field__error" aria-live="polite"></span>
+                  </div>
                   <div class="field field--wide">
                     <label class="field__label" for="mail">E-mail</label>
                     <input class="field__input" type="email" id="mail" name="mail" autocomplete="email" inputmode="email" placeholder="marie.martin@exemple.fr" required>
@@ -620,6 +625,57 @@
     Faire mon bilan
     <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
   </a>
+
+  <div id="content-cookie" class="content-cookie">
+    <div id="cookie-banner" class="cookie-banner" role="dialog" aria-modal="true" aria-labelledby="cookie-banner-titre">
+      <div class="cookie-logo">
+        <img loading="lazy" src="img/logo_comparateurpro-320.png" alt="Comparateur Pro" class="cookie-logo-banner" width="180" height="23">
+        <a id="continue-without-accepting-btn" href="#" class="cookie-lien">Continuer sans accepter</a>
+      </div>
+      <p id="cookie-banner-titre" class="text-cookie">Nous utilisons des cookies pour assurer le bon fonctionnement du site et améliorer votre expérience.<br>En continuant, vous acceptez notre utilisation des cookies.</p>
+      <div class="cookie-button-banner">
+        <button type="button" id="accept-all-banner-btn" class="cookie-btn banner">Accepter</button>
+        <button type="button" id="manage-preferences-banner-btn" class="cookie-btn-param">Gérer les préférences</button>
+      </div>
+    </div>
+  </div>
+  <div id="content-cookie-modal" class="content-cookie-modal">
+    <div id="cookie-modal" class="cookie-modal" role="dialog" aria-modal="true" aria-labelledby="cookie-modal-titre">
+      <div class="cookie-modal-titre">
+        <h2 id="cookie-modal-titre">Gérer vos préférences de cookies</h2>
+        <button type="button" id="modal-close-btn" class="cookie-fermer" aria-label="Fermer">&times;</button>
+      </div>
+      <p class="text-cookie">Choisissez les types de cookies que vous acceptez.</p>
+      <div class="cookie-param">
+        <label class="cookie-content-checkbox" for="essentials-toggle">
+          <input type="checkbox" id="essentials-toggle" class="cookie-checkbox" checked disabled>
+          <span>Essentiels (toujours actifs)</span>
+        </label>
+        <p class="cookie-libelle">Indispensables pour assurer le bon fonctionnement et la sécurité du site.</p>
+      </div>
+      <div class="cookie-param">
+        <label class="cookie-content-checkbox" for="analytics-toggle">
+          <input type="checkbox" id="analytics-toggle" class="cookie-checkbox">
+          <span>Analytiques</span>
+        </label>
+        <p class="cookie-libelle">Nous aident à comprendre comment les visiteurs utilisent le site afin d’en améliorer l’expérience.</p>
+      </div>
+      <div class="cookie-param">
+        <label class="cookie-content-checkbox" for="marketing-toggle">
+          <input type="checkbox" id="marketing-toggle" class="cookie-checkbox">
+          <span>Marketing</span>
+        </label>
+        <p class="cookie-libelle">Utilisés pour mesurer les performances de nos publicités et vous proposer des offres pertinentes.</p>
+      </div>
+      <div class="cookie-preference-btn">
+        <div class="cookie-content-preference-btn">
+          <button type="button" id="save-preferences-modal-btn" class="cookie-btn">Enregistrer les préférences</button>
+          <button type="button" id="accept-all-modal-btn" class="cookie-btn">Accepter tout</button>
+          <button type="button" id="refuse-all-modal-btn" class="cookie-btn-param">Refuser tout</button>
+        </div>
+      </div>
+    </div>
+  </div>
 
   <script src="script.js?v=2026-12-03-v2" defer></script>
   <script src="lead-handler.js?v=2026-12-03-v2" defer></script>

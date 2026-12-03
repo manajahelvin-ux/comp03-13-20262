@@ -109,6 +109,25 @@ la v1 ; présence des images et ordre des scripts.
 | `img/photos/immobilier-880.jpg` / `-560.jpg` | remise de clés | Pexels — photo 8293700 |
 | `img/photos/transmission-880.jpg` / `-560.jpg` | couple senior et conseillère | Pexels — photo 8441778 |
 
+## Champ « Société » (facultatif)
+
+L'étape coordonnées comporte un champ **Société** facultatif (`name="societe"`,
+`autocomplete="organization"`, 120 caractères, sans `required`), placé après le
+code postal. `lead-handler.js` reprenait déjà `societe` (alias `entreprise`) :
+la valeur part au CRM dans `data.societe`, vide si le champ n'est pas rempli.
+
+## Bannière de consentement cookies
+
+Même bannière que la v1 (`#content-cookie` + modale `#content-cookie-modal`),
+aux couleurs de la v2. Le choix est enregistré dans le cookie
+**`user_cookie_preferences`** (JSON encodé, 365 jours, `path=/`,
+`SameSite=Lax`), relu par `lead-handler.js` et exposé via
+`lpLead.tracking().preferences`.
+
+**Contrat v2 respecté** : aucun `dataLayer`, aucun `gtag`, aucun conteneur GTM.
+Le cookie est posé et les préférences sont lisibles, mais aucune balise de
+mesure n'est appelée.
+
 ## Avant mise en ligne
 
 - [ ] Enregistrer `r48163925408311w` côté CRM HelloLead (catégorie 462) et

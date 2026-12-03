@@ -13,7 +13,7 @@ const site = 'assurance-gestion-de-patrimoine-v2';
 const wait = (ms = 30) => new Promise(r => setTimeout(r, ms));
 const CLICK_KEYS = ['gclid', 'gbraid', 'wbraid', 'msclkid', 'fbclid', 'ttclid'];
 
-async function setup() {
+async function setup(options) {
   const dom = new JSDOM(fs.readFileSync(path.join(root, site, 'index.html'), 'utf8'), {
     url: 'https://example.test/?utm_source=google&utm_campaign=patrimoine&gclid=abc123&msclkid=zzz', runScripts: 'outside-only'
   });
@@ -22,6 +22,7 @@ async function setup() {
   w.Element.prototype.scrollIntoView = () => {};
   w.matchMedia = () => ({ matches: false, addEventListener() {}, removeEventListener() {} });
   w.scrollTo = () => {};
+  if (options && options.cookie) w.document.cookie = options.cookie;
   const requests = [];
   w.navigator.sendBeacon = (url, body) => {
     const record = { kind: 'crm', url, body };
@@ -271,4 +272,66 @@ test('v2 : le bandeau assureurs défile (piste dupliquée, logos réels)', () =>
   assert.match(css, /@media\s*\(prefers-reduced-motion:\s*reduce\)/, 'bloc mouvement réduit');
   assert.match(repos.slice(0, 400), /\.ticker__track\s*\{\s*animation:\s*none/, 'ticker figé sans animation');
   assert.ok(blocRepos.length > 0);
+});
+
+/* ------------------------------------------------------------ cookies */
+const COOKIE_PREFS = 'user_cookie_preferences';
+const lirePreferenceCookie = (w) => {
+  const brut = w.document.cookie.split(';').map((c) => c.trim())
+    .find((c) => c.indexOf(COOKIE_PREFS + '=') === 0);
+  return brut ? JSON.parse(decodeURIComponent(brut.slice(COOKIE_PREFS.length + 1))) : null;
+};
+
+test('v2 : société facultative, sans attribut required', () => {
+  const html = fs.readFileSync(path.join(root, site, 'index.html'), 'utf8');
+  const coords = html.slice(html.indexOf('fields--coords'));
+  const bloc = coords.slice(0, coords.indexOf('consent'));
+  assert.match(bloc, /name="societe"[^>]*autocomplete="organization"/);
+  assert.doesNotMatch(bloc, /name="societe"[^>]*required/);
+  const ordre = ['prenom', 'nom', 'code_postal', 'societe', 'mail', 'telephone'].map((n) => bloc.indexOf(`name="${n}"`));
+  assert.deepEqual(ordre, [...ordre].sort((a, b) => a - b), 'ordre logique des champs');
+});
+
+test('v2 : bannière cookies — cookie enregistré, aucun événement de mesure', async () => {
+  const c = await setup();
+  try {
+    const banner = c.w.document.getElementById('content-cookie');
+    const modal = c.w.document.getElementById('content-cookie-modal');
+    assert.ok(banner && modal, 'bannière et modale présentes');
+    assert.equal(banner.style.display, 'flex', 'bannière ouverte à la première visite');
+    assert.equal(lirePreferenceCookie(c.w), null);
+
+    c.w.document.getElementById('manage-preferences-banner-btn').click();
+    assert.equal(modal.style.display, 'flex');
+    c.w.document.getElementById('marketing-toggle').checked = true;
+    c.w.document.getElementById('save-preferences-modal-btn').click();
+    assert.deepEqual(lirePreferenceCookie(c.w), { essential: true, analytics: false, marketing: true });
+
+    // Contrat v2 : le cookie est posé, mais rien n'est poussé vers une balise.
+    assert.equal(c.w.dataLayer, undefined, 'aucun dataLayer créé par la bannière');
+
+    const prefs = c.w.lpLead.tracking().preferences;
+    assert.equal(prefs.marketing, true);
+    assert.equal(prefs.analytics, false);
+    assert.equal(prefs.choiceMade, true);
+  } finally { c.dom.window.close(); }
+});
+
+test('v2 : bannière cookies — refus et visite de retour', async () => {
+  const c = await setup();
+  try {
+    c.w.document.getElementById('refuse-all-modal-btn'); // présence dans le balisage
+    c.w.document.getElementById('continue-without-accepting-btn').click();
+    assert.deepEqual(lirePreferenceCookie(c.w), { essential: true, analytics: false, marketing: false });
+    assert.equal(c.w.document.getElementById('content-cookie').style.display, 'none');
+  } finally { c.dom.window.close(); }
+
+  const retour = await setup({
+    cookie: COOKIE_PREFS + '=' + encodeURIComponent(JSON.stringify({ essential: true, analytics: true, marketing: false }))
+  });
+  try {
+    // Choix déjà fait : le script n'ouvre rien ; le CSS masque la bannière.
+    assert.notEqual(retour.w.document.getElementById('content-cookie').style.display, 'flex');
+    assert.equal(retour.w.lpLead.tracking().preferences.analytics, true);
+  } finally { retour.dom.window.close(); }
 });

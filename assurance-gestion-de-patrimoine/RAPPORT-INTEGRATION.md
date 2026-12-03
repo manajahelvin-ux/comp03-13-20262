@@ -94,6 +94,31 @@ Le champ `telephone_verifie` part à `oui`/`non` dans le CRM et dans Sheets.
 La vérification est **comptée dans l'audit du dépôt** (`tools/audit_fonctionnalites.py`
 → la page apparaît « équipée »).
 
+## Champ « Société » (facultatif)
+
+L'étape coordonnées comporte un champ **Société** facultatif (`name="societe"`,
+`autocomplete="organization"`, 120 caractères, sans `required`), placé après le
+code postal. `lead-handler.js` reprenait déjà `societe` (alias `entreprise`) :
+la valeur part au CRM dans `data.societe`, vide si le champ n'est pas rempli.
+
+## Bannière de consentement cookies
+
+Reprise de la bannière de l'originale Comparateur Pro, aux couleurs de la page
+(`#content-cookie` + modale `#content-cookie-modal`). Le choix est enregistré
+dans le cookie **`user_cookie_preferences`** (JSON encodé, 365 jours,
+`path=/`, `SameSite=Lax`) — cookie déjà lu par `lead-handler.js` et exposé via
+`lpLead.tracking().preferences`. Chaque enregistrement pousse
+`cookie_preferences_updated` dans le dataLayer et met à jour le Consent Mode V2
+(`gtag('consent', 'update')`).
+
+- Trois catégories : Essentiels (toujours actifs, non décochables), Analytiques,
+  Marketing.
+- Actions : Accepter, Gérer les préférences, Continuer sans accepter, Enregistrer
+  les préférences, Accepter tout, Refuser tout, Fermer.
+- Fermer la modale sans choisir ne pose aucun cookie et ramène à la bannière.
+- Bannière masquée par défaut en CSS : elle ne s'affiche que si `script.js`
+  s'exécute et qu'aucun choix n'est encore enregistré.
+
 ## Tracking
 
 - Collecte : `utm_source/medium/campaign/content/term/id/category/user`,
