@@ -99,6 +99,11 @@
   "categorie": 462,
   "libelle": "Assurances"
  },
+ "assurance-gestion-de-patrimoine-v2": {
+  "formId": "r48163925408311w",
+  "categorie": 462,
+  "libelle": "Assurances"
+ },
  "assurance-iard-v2": {
   "formId": "f21802735560905j",
   "categorie": 117,

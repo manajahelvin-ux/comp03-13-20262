@@ -76,6 +76,7 @@ REGISTRE: dict[str, tuple[str, int, str]] = {
     'tns-prevoyance-v2-adw-test':                            ('TNS_PREV_TEST', 462, 'Assurances'),
     'complementaire-retraite-tns-v2':                        ('RETRAITE_TNS', 462, 'Assurances'),
     'assurance-gestion-de-patrimoine':                       ('GESTION_PATRIMOINE', 462, 'Assurances'),
+    'assurance-gestion-de-patrimoine-v2':                    ('GESTION_PATRIMOINE_V2', 462, 'Assurances'),
 
     # --- Assurance agricole (code 117) ---
     'agriculteur':                                           ('IARD_AGRI', 117, 'Sécurité De Locaux'),

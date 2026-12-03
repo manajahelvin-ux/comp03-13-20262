@@ -1,0 +1,122 @@
+# Intégration — `assurance-gestion-de-patrimoine-v2`
+
+Deuxième version de la landing page « Gestion de Patrimoine », calquée sur le
+design de `assurance-tns-pro-v2-adw` : photo pleine largeur, carte de
+formulaire blanche à droite, boutons jaunes, bandeaux gris, pied de page bleu.
+
+**Différence volontaire avec la v1 : aucun Google Tag Manager, aucun `dataLayer`,
+aucun identifiant clic** (`gclid`, `gbraid`, `wbraid`, `msclkid`, `fbclid`,
+`ttclid`). Le reste du contrat technique est identique : CRM HelloLead, Google
+Sheets, vérification SMS, tracking `utm_*` / `ltm_*`.
+
+- Dossier : `assurance-gestion-de-patrimoine-v2/`
+- Page de confirmation : `assurance-gestion-de-patrimoine-v2/merci/` (noindex)
+- Domaine cible : `https://assurance-gestion-de-patrimoine-v2.lp.comparateurpro.fr`
+
+## Design repris de `assurance-tns-pro-v2-adw`
+
+| Élément | Reprise |
+|---|---|
+| Hero | photo plein cadre (conseillère, bureau) + carte formulaire 550 px à droite |
+| Carte | fond blanc, coins arrondis, ombre portée, largeur 550 px sur desktop |
+| Titres | Poppins 700 ; texte courant Inter (Roboto en repli) |
+| Boutons | jaune `#f7d827` pour « Continuer / Recevoir mon bilan », bordure grise pour « Précédent » |
+| Accents | bleu `#0072cc` (progression, liens, pied de page) |
+| Bandeaux | gris `#f5f5f5` pour le déroulé, blanc pour les leviers et la FAQ |
+| Bandeau assureurs | noms en gris, comme le ticker de la référence (sans logos, pour éviter toute fausse affiliation) |
+| Pied de page | fond bleu `#0072cc`, liens légaux en blanc |
+
+Mobile : la carte du formulaire est déclarée en premier (`order: 1`) et la photo
+est un simple fond (`position: absolute`) — le premier écran est le
+questionnaire, le titre passe en dessous. La grille bascule en deux colonnes à
+partir de 900 px.
+
+## Contenu du dossier
+
+| Fichier | Rôle |
+|---|---|
+| `index.html` | Landing page (HTML5 sémantique, SEO + JSON-LD FAQ) |
+| `style.css` | Design v2, mobile d'abord, sans framework ni dépendance distante |
+| `script.js` | Confort d'interface (header, apparitions douces, CTA flottant) — **aucune mesure d'audience** |
+| `lead-handler.js` | Questionnaire multi-étapes, validation, CRM, Sheets, UTM — **sans GTM ni identifiant clic** |
+| `verification-sms.js` | Vérification du mobile par SMS (module commun du dépôt) |
+| `fonts-global.css` + `fonts/` | Poppins (titres) et Inter (texte), auto-hébergées |
+| `img/photos/` | 4 photos réelles (Pexels), 2 tailles chacune |
+| `img/hero-v2.jpg`, `hero-v2-900.jpg` | Photo du hero, 1600 px et 900 px |
+| `merci/index.html` | Confirmation stand-alone, `noindex, nofollow` |
+| `robots.txt`, `sitemap.xml` | Indexation de la LP, exclusion de `/merci/` |
+
+## Questionnaire (identique à la v1, strictement celui fourni)
+
+| Étape | Champ CRM | Question | Réponses |
+|---|---|---|---|
+| 1 | `reponse_1` | Situation professionnelle actuelle | Salarié · Chef d'entreprise · Profession libérale · Retraité · Autre statut |
+| 2 | `reponse_2` | Souhaitez-vous faire le point avec un expert… | Oui / Non |
+| 3 | `reponse_3` | Plus de 5 000 € à investir | Oui / Non |
+| 4 | `reponse_4` | Possibilité d'épargner régulièrement | Oui / Non |
+| 4a | `reponse_4a` | Montant épargné chaque mois | **Affichée uniquement si Q4 = Oui** (7 tranches) |
+| 5 | `reponse_5` | Objectif principal | 6 réponses fournies |
+| 6 | `prenom`, `nom`, `mail`, `telephone`, `consentement` | Coordonnées + case RGPD | — |
+
+Le compteur affiche « Question n / total » (6 ou 7 selon Q4) et « x % ».
+`question_N` / `reponse_N` reprennent le schéma maison ; le récapitulatif
+`autre_info_fj` utilise les libellés courts.
+
+## Identité CRM
+
+| Réglage | Valeur |
+|---|---|
+| `formId` | `r48163925408311w` — **à enregistrer côté CRM** |
+| `formName` | `gestion-patrimoine-v2-form` |
+| Catégorie | `462` (Assurances), voir `tests/registre-formid.json` et `tools/migrer_formid.py` |
+| Source | `LP GESTION DE PATRIMOINE` |
+| `leadApiUrl` | `https://mc.hellolead.pro/.../get_information.php` (mode `nocors`) |
+| `googleScriptUrl` | Apps Script du dépôt (réponse `{ "status": "ok" }` vérifiée) |
+
+## Ce qui a été retiré (demande explicite)
+
+| Élément | v1 | v2 |
+|---|---|---|
+| Conteneur Google Tag Manager | `GTM-53SH7D7F` (scripts + `noscript`) | **absent** |
+| `dataLayer` / événement `formulaire_lead` | oui | **absent** |
+| `lp_step_view` (mesure d'étape) | oui | **absent** |
+| Identifiants clic | capturés et transmis au CRM / Sheets | **non capturés, non transmis** |
+| Tracking UTM / LTM | oui | **conservé** (CRM + Sheets) |
+| CRM, Sheets, SMS, RGPD | oui | **conservés** |
+
+Le fichier `tests/pages-sans-gtm.json` n'est pas modifié (il décrit un autre
+périmètre et son décompte est verrouillé à 99). La conformité « sans GTM » de
+cette page est couverte par `tests/gestion-patrimoine-v2.test.cjs`.
+
+## Tests
+
+```
+cd tests && node --test gestion-patrimoine-v2.test.cjs   # 6/6
+cd tests && node --test gestion-patrimoine.test.cjs      # 8/8 (v1)
+python3 -m unittest tests.test_restauration_gtm          # 10/10
+```
+
+Les 6 tests v2 vérifient : absence de GTM / `dataLayer` / clés clic dans tous
+les fichiers livrés ; formulaire en premier sur mobile ; parcours complet
+Q4 = Non puis Q4 = Oui (Q4a, retours arrière) ; identité du questionnaire avec
+la v1 ; présence des images et ordre des scripts.
+
+## Photos
+
+| Fichier | Sujet | Source |
+|---|---|---|
+| `img/hero-v2.jpg` (1600 px) / `hero-v2-900.jpg` | conseillère à son bureau | visuel du dépôt (`assurance-tns-pro-v2-adw/img/hero-background.jpg`) |
+| `img/photos/immobilier-880.jpg` / `-560.jpg` | remise de clés | Pexels — photo 8293700 |
+| `img/photos/transmission-880.jpg` / `-560.jpg` | couple senior et conseillère | Pexels — photo 8441778 |
+
+## Avant mise en ligne
+
+- [ ] Enregistrer `r48163925408311w` côté CRM HelloLead (catégorie 462) et
+      vérifier le routage du formulaire `gestion-patrimoine-v2-form`.
+- [ ] Test réel de bout en bout (CRM + Sheets + SMS) sur le domaine final.
+- [ ] Vérifier qu'aucun conteneur n'est injecté par un script externe : c'est
+      l'intérêt de cette version, elle ne doit pas être « corrigée » par erreur.
+- [ ] Vérifier `../mentions-legales/` et la politique de confidentialité sur le
+      domaine final.
+- [ ] Contrôler le rendu mobile (Android) : le formulaire doit rester le
+      premier élément visible.
