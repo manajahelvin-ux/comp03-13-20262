@@ -203,6 +203,10 @@ a:hover { color: var(--blue-dark); }
   font-style: normal;
   color: #ffd84d;
 }
+/* Deux accroches de hero cohabitent dans le HTML (fin d'année / nouvelle
+   année) : script.js n'en montre qu'une. `[hidden]` doit gagner sur le
+   display par défaut, sinon les deux textes s'afficheraient. */
+.hero-copy [hidden] { display: none !important; }
 .hero-copy__lead {
   margin: 0 0 18px;
   font-size: 15.5px; line-height: 1.62;

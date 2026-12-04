@@ -11,7 +11,9 @@
    3. Défilement vers le formulaire avec compensation du header collant.
    4. Version 2 sans balisage : aucun événement de mesure d'étape.
    5. Année du pied de page.
-   6. Bannière de consentement cookies (cookie `user_cookie_preferences`,
+   6. Bascule du hero au 1er janvier : « avant le 31 décembre » pendant
+      l'année, « projets patrimoniaux » à partir du 1er janvier.
+   7. Bannière de consentement cookies (cookie `user_cookie_preferences`,
       365 jours). Aucun événement de mesure n'est émis, conformément
       au contrat de la v2.
    ===================================================================== */
@@ -93,9 +95,41 @@
     }
   }
 
-  /* ---------- 6. Pied de page ---------- */
+  /* ---------- 4bis. Pied de page ---------- */
   var year = document.getElementById('year');
   if (year) year.textContent = new Date().getFullYear();
+
+  /* ---------- 6. Bascule du hero au 1er janvier ---------- */
+  /* Deux accroches sont dans le HTML : « fin d'année » (objectif : réduire
+     l'impôt de l'année en cours avant le 31 décembre) et « nouvelle année »
+     (projets patrimoniaux). Le 1er janvier, la seconde prend le relais
+     automatiquement — aucune intervention manuelle.
+     Les deux variantes restent dans le HTML pour les moteurs de recherche et
+     pour un test sans JavaScript : c'est le script qui choisit. */
+  var heroTitres = document.querySelectorAll('[data-hero-title]');
+  var heroChapeaux = document.querySelectorAll('[data-hero-lead]');
+  if (heroTitres.length && heroChapeaux.length) {
+    var annee = new Date().getFullYear();
+    var periode = annee >= 2027 ? 'nouvelle-annee' : 'fin-annee';
+    var afficher = function (elements, cle) {
+      for (var i = 0; i < elements.length; i++) {
+        var actif = elements[i].getAttribute('data-hero-' + (cle === elements ? '' : '') + '') ;
+        void actif;
+      }
+    };
+    void afficher;
+    var basculer = function (elements, attribut) {
+      for (var i = 0; i < elements.length; i++) {
+        var visible = elements[i].getAttribute(attribut) === periode;
+        if (visible) elements[i].removeAttribute('hidden');
+        else elements[i].setAttribute('hidden', '');
+      }
+    };
+    basculer(heroTitres, 'data-hero-title');
+    basculer(heroChapeaux, 'data-hero-lead');
+    // Repère pour le contrôle qualité et les tests.
+    document.documentElement.setAttribute('data-hero-periode', periode);
+  }
 
   /* ---------- 7. Bannière de consentement cookies ---------- */
   /* Reprise de la bannière de l'originale Comparateur Pro, aux couleurs de la

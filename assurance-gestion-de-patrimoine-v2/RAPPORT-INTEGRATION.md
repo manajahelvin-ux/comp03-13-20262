@@ -46,6 +46,25 @@ partir de 900 px.
 | `merci/index.html` | Confirmation stand-alone, `noindex, nofollow` |
 | `robots.txt`, `sitemap.xml` | Indexation de la LP, exclusion de `/merci/` |
 
+## Accroche du hero : bascule automatique au 1er janvier
+
+Deux accroches cohabitent dans le HTML, une seule est affichée :
+
+| Période | Titre | Accroche |
+|---|---|---|
+| jusqu'au 31 décembre | Faites le point sur votre patrimoine avant le **31 décembre** | Échangez avec un conseiller pour identifier les décisions qui pourraient réduire votre impôt sur les revenus de 2026, selon votre situation. |
+| à partir du 1er janvier | Prenez de l'avance sur vos projets patrimoniaux en **2027** | Faites le point avec un conseiller sur votre épargne, vos placements et vos projets, et identifiez les pistes pour optimiser votre fiscalité en 2027. |
+
+`script.js` compare `new Date().getFullYear()` à **2027** : avant, il montre
+l'accroche « fin d'année » ; à partir du 1er janvier 2027, la seconde prend le
+relais **sans intervention**. Le mot accentué reste en jaune (`<em>`).
+
+- Repère technique : `<html data-hero-periode="fin-annee|nouvelle-annee">`.
+- Les deux variantes restent dans le HTML (`hidden` sur la variante inactive,
+  `.hero-copy [hidden]{display:none!important}`) : rien à déployer le 1er janvier.
+- Après 2027, le texte « 2027 » et « 2026 » seront à rafraîchir : c'est un
+  contenu éditorial, pas une donnée calculée.
+
 ## Questionnaire (identique à la v1, moins la question « bilan avec un expert »)
 
 La v2 pose **cinq questions** : situation professionnelle, plus de 5 000 € à
