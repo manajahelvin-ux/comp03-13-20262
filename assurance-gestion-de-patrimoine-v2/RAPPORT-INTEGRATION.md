@@ -158,12 +158,20 @@ restaurée et le verrou conservé. Le verrou n'est levé que par `resetAll()`.
 
 ## Bandeau assureurs : cinq logos, tailles bornées
 
+### Logo AXA : le carré institutionnel
+
+Le premier logo AXA du bandeau était celui de l'entité néerlandaise
+(**AXA Verzekeringen**), avec la mention « VERZEKERINGEN » sous le carré.
+Il a été remplacé par le carré AXA institutionnel, sur fond transparent
+(`img/marques/axa.png`, 150×84, source : `agriculteur/img/Embleme-AXA.png`).
+Les attributs `width`/`height` des deux `<img>` du ticker suivent.
+
 Le bandeau affiche **cinq assureurs** : AXA, Allianz, MMA, Macif et Garance.
 **Hiscox et Mercer ont été retirés** à la demande du client (les fichiers
 `img/marques/hiscox.png` et `mercer.png` restent présents mais ne sont plus
 référencés).
 
-Les sources ont des ratios différents (AXA 145x112, Macif 422x112) : à hauteur
+Les sources ont des ratios différents (AXA 150x84, Macif 422x112) : à hauteur
 égale, un logo large occupait la moitié du bandeau. Les logos sont bornés **en
 hauteur et en largeur** :
 
