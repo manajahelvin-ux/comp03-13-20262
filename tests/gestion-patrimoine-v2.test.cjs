@@ -402,6 +402,11 @@ test('v2 : le hero bascule au 1er janvier et une seule accroche est visible', as
   assert.doesNotMatch(html, /mérite mieux qu['’]une/, 'ancien hero retiré');
   const css = fs.readFileSync(path.join(root, site, 'style.css'), 'utf8');
   assert.match(css, /\.hero-copy \[hidden\]\s*\{\s*display:\s*none !important/, 'une seule accroche visible');
+  // Le cœur de l'argument (« réduire votre impôt sur les revenus de 2026 »)
+  // ressort en gras et en jaune, comme les mots accentués du titre.
+  assert.match(html, /<strong class="hero-copy__accent">réduire votre impôt sur les revenus de 2026<\/strong>/);
+  assert.match(css, /\.hero-copy__accent\s*\{[^}]*font-weight:\s*700/);
+  assert.match(css, /\.hero-copy__accent\s*\{[^}]*color:\s*#ffd84d/);
 
   // Aujourd'hui (2026) : accroche fin d'année.
   const c = await setup();

@@ -213,6 +213,12 @@ a:hover { color: var(--blue-dark); }
   color: #e7eef8;
   max-width: 470px;
 }
+/* Mise en avant dans le chapeau : même jaune que le titre, un cran plus
+   soutenu que le texte courant sans l'alourdir. */
+.hero-copy__accent {
+  font-weight: 700;
+  color: #ffd84d;
+}
 .hero-copy__list {
   list-style: none; margin: 0; padding: 0;
   display: grid; gap: 9px;
