@@ -443,18 +443,26 @@ a:hover { color: var(--blue-dark); }
 .ticker__track {
   display: flex;
   width: max-content;
+  /* Cinq logos seulement : si la piste était plus étroite que la fenêtre, la
+     boucle (translation de -50 %) laisserait un trou. On lui impose donc une
+     largeur minimale d'un écran, répartie sur le groupe. */
+  min-width: 100vw;
   animation: ticker-defile 34s linear infinite;
   will-change: transform;
 }
+.ticker__group { min-width: 50vw; justify-content: space-around; }
 .ticker__group {
   display: flex;
   align-items: center;
   flex: none;
-  gap: 0 40px;
-  padding-right: 40px;
+  /* Cinq logos seulement : l'espacement suit la largeur de l'écran pour que
+     la piste reste TOUJOURS plus large que la fenêtre. Sinon la boucle
+     (translation de -50 %) laisserait un trou à droite. */
+  gap: 0 clamp(48px, 7vw, 110px);
+  padding-right: clamp(48px, 7vw, 110px);
 }
-/* Logos en couleur. Les sources ont des ratios très différents (AXA 145x112,
-   Mercer 709x112) : à hauteur égale, un logo large occupe une place démesurée.
+/* Logos en couleur. Les sources ont des ratios différents (AXA 145x112,
+   Macif 422x112) : à hauteur égale, un logo large occupe une place démesurée.
    On borne donc la hauteur ET la largeur pour un rendu équilibré.
    Les logos compacts (MMA empile ses trois pastilles) gardent une taille
    optique légèrement supérieure pour paraître au même niveau. */
@@ -481,7 +489,7 @@ a:hover { color: var(--blue-dark); }
      L'espacement se resserre plus que la hauteur pour tenir sur 360-390 px. */
   .partners__inner { padding: 18px 0 20px; }
   .partners__label { font-size: 12.5px; margin-bottom: 12px; }
-  .ticker__group { gap: 0 18px; padding-right: 18px; }
+  .ticker__group { gap: 0 clamp(24px, 9vw, 48px); padding-right: clamp(24px, 9vw, 48px); }
   .ticker__logo { height: 32px; max-width: 96px; }
   .ticker__logo--compact { height: 42px; max-width: 48px; }
   /* Défilement plus lent : les logos restent lisibles sur un petit écran. */
@@ -497,9 +505,9 @@ a:hover { color: var(--blue-dark); }
 }
 @media (min-width: 900px) {
   .partners__inner { padding: 24px 0 26px; }
-  .ticker__group { gap: 0 56px; padding-right: 56px; }
+  .ticker__group { gap: 0 clamp(56px, 7vw, 110px); padding-right: clamp(56px, 7vw, 110px); }
   /* Grand écran : on remonte un peu la taille, mais la largeur reste bornée
-     pour que Mercer (709x112) ne prenne pas la moitié du bandeau. */
+     pour qu'un logo large (Macif 422x112) ne prenne pas la moitié du bandeau. */
   .ticker__logo { height: 48px; max-width: 160px; }
   .ticker__logo--compact { height: 60px; max-width: 70px; }
   .ticker__track { animation-duration: 40s; }
