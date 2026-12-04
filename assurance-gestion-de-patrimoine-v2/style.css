@@ -267,6 +267,31 @@ a:hover { color: var(--blue-dark); }
   position: absolute; opacity: 0; width: 1px; height: 1px;
 }
 .choice__label { flex: 1; min-width: 0; }
+
+/* ------------------------------------------------------- typographie */
+/* Aucune ponctuation orpheline : le signe reste collé au mot précédent
+   et ne peut pas commencer une ligne. `: ` ne se sépare pas non plus du
+   texte qui le suit (merci de garder l'espace dans le sélecteur). */
+.step__question,
+.step__hint,
+.choice__label,
+.field__label,
+.consent,
+.field__error,
+.form-status,
+.form-note,
+.sms-verification p,
+.sms-verification .sms-message {
+  text-wrap: pretty;
+  overflow-wrap: break-word;
+  word-break: normal;
+  hyphens: none;
+}
+.step__question,
+.step__hint,
+.field__error,
+.form-status,
+.sms-verification .sms-message { orphans: 2; widows: 2; }
 .choice__mark {
   flex: 0 0 18px; width: 18px; height: 18px;
   border: 2px solid #b8c0ca; border-radius: 50%;
@@ -415,22 +440,24 @@ a:hover { color: var(--blue-dark); }
   display: flex;
   align-items: center;
   flex: none;
-  gap: 0 52px;
-  padding-right: 52px;
+  gap: 0 40px;
+  padding-right: 40px;
 }
-/* Logos en grand format et en couleur, sur mobile comme sur desktop.
-   La hauteur est commune, sauf les logos compacts (MMA empile ses trois
-   pastilles) qui reçoivent une taille optique un peu plus grande pour
-   paraître au même niveau que les autres. */
+/* Logos en couleur. Les sources ont des ratios très différents (AXA 145x112,
+   Mercer 709x112) : à hauteur égale, un logo large occupe une place démesurée.
+   On borne donc la hauteur ET la largeur pour un rendu équilibré.
+   Les logos compacts (MMA empile ses trois pastilles) gardent une taille
+   optique légèrement supérieure pour paraître au même niveau. */
 .ticker__logo {
-  height: 66px;
+  height: 40px;
+  max-width: 130px;
   width: auto;
   flex: none;
   object-fit: contain;
   opacity: 1;
   transition: transform 0.2s ease;
 }
-.ticker__logo--compact { height: 86px; }
+.ticker__logo--compact { height: 52px; max-width: 60px; }
 .ticker__logo:hover { transform: scale(1.04); }
 /* Pause au survol / au focus clavier, et respect de prefers-reduced-motion. */
 .ticker:hover .ticker__track,
@@ -444,9 +471,9 @@ a:hover { color: var(--blue-dark); }
      L'espacement se resserre plus que la hauteur pour tenir sur 360-390 px. */
   .partners__inner { padding: 18px 0 20px; }
   .partners__label { font-size: 12.5px; margin-bottom: 12px; }
-  .ticker__group { gap: 0 20px; padding-right: 20px; }
-  .ticker__logo { height: 56px; }
-  .ticker__logo--compact { height: 72px; }
+  .ticker__group { gap: 0 18px; padding-right: 18px; }
+  .ticker__logo { height: 32px; max-width: 96px; }
+  .ticker__logo--compact { height: 42px; max-width: 48px; }
   /* Défilement plus lent : les logos restent lisibles sur un petit écran. */
   .ticker__track { animation-duration: 44s; }
 }
@@ -459,10 +486,12 @@ a:hover { color: var(--blue-dark); }
   .ticker__group[aria-hidden="true"] { display: none; }
 }
 @media (min-width: 900px) {
-  .partners__inner { padding: 26px 0 28px; }
-  .ticker__group { gap: 0 72px; padding-right: 72px; }
-  .ticker__logo { height: 80px; }
-  .ticker__logo--compact { height: 104px; }
+  .partners__inner { padding: 24px 0 26px; }
+  .ticker__group { gap: 0 56px; padding-right: 56px; }
+  /* Grand écran : on remonte un peu la taille, mais la largeur reste bornée
+     pour que Mercer (709x112) ne prenne pas la moitié du bandeau. */
+  .ticker__logo { height: 48px; max-width: 160px; }
+  .ticker__logo--compact { height: 60px; max-width: 70px; }
   .ticker__track { animation-duration: 40s; }
 }
 

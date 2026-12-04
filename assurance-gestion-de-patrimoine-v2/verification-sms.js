@@ -122,7 +122,8 @@
         'border-radius:6px;font-size:16px;letter-spacing:3px}' +
       '.sms-verification .sms-message{margin:8px 0 0;min-height:1em}' +
       '.sms-verification .sms-message.is-error{color:#c62828}' +
-      '.sms-verification .sms-message.is-success{color:#137333;font-weight:600}';
+      '.sms-verification .sms-message.is-success{color:#137333;font-weight:600}' +
+      '.field__input[readonly],.sms-verification input[readonly]{background:#f3f4f6;color:#3d4450;cursor:not-allowed}';
     document.head.appendChild(style);
   }
 
@@ -176,6 +177,24 @@
 
     function currentPhone() { return normalizePhone(phone.value); }
 
+    /* Verrouillage du champ : une fois le numéro vérifié, il ne doit plus
+       pouvoir être modifié. readOnly (et non disabled) pour que la valeur
+       reste envoyée avec le formulaire. */
+    function verrouillerChamp() {
+      phone.readOnly = true;
+      phone.setAttribute('readonly', 'readonly');
+      phone.setAttribute('aria-readonly', 'true');
+      phone.classList.add('is-verrouille');
+      phone.setAttribute('title', 'Numéro vérifié : il ne peut plus être modifié.');
+    }
+    function deverrouillerChamp() {
+      phone.readOnly = false;
+      phone.removeAttribute('readonly');
+      phone.removeAttribute('aria-readonly');
+      phone.classList.remove('is-verrouille');
+      phone.removeAttribute('title');
+    }
+
     function say(text, success) {
       message.textContent = text || '';
       message.classList.toggle('is-success', !!success);
@@ -216,6 +235,7 @@
       sendButton.hidden = false;
       sendButton.disabled = false;
       sendButton.textContent = 'Recevoir le code';
+      deverrouillerChamp();
       if (note) say(note);
     }
 
@@ -277,7 +297,8 @@
           stopCountdown();
           codeWrap.hidden = true;
           sendButton.hidden = true;
-          say('✓ Numéro vérifié.', true);
+          verrouillerChamp();
+          say('✓ Numéro vérifié. Il ne peut plus être modifié.', true);
           try {
             form.dispatchEvent(new window.CustomEvent('sms-verifie', { bubbles: true, detail: { telephone: number } }));
           } catch (e) {}
@@ -309,12 +330,28 @@
     });
 
     phone.addEventListener('input', function () {
+      // Numéro vérifié : toute valeur différente est annulée, le verrou reste.
+      if (verifiedPhone) {
+        if (currentPhone() !== verifiedPhone) phone.value = verifiedPhone;
+        return;
+      }
       var number = currentPhone();
-      if ((verifiedPhone && number !== verifiedPhone) || (requestedPhone && number !== requestedPhone)) {
+      if (requestedPhone && number !== requestedPhone) {
         resetAll('Le numéro a changé. Demandez un nouveau code.');
       }
     });
 
+    /* Le champ est readOnly, mais certains navigateurs ou extensions peuvent
+       encore écrire dedans (autofill, correcteur). On restaure la valeur
+       vérifiée et on annule la frappe tant que le numéro est verrouillé. */
+    ['beforeinput', 'keydown', 'paste', 'drop'].forEach(function (type) {
+      phone.addEventListener(type, function (event) {
+        if (!verifiedPhone || !phone.readOnly) return;
+        if (event.type === 'keydown' && (event.ctrlKey || event.metaKey || event.altKey)) return;
+        if (event.type === 'keydown' && /^(Tab|Shift|Enter|Escape|Arrow)/.test(event.key)) return;
+        event.preventDefault();
+      });
+    });
     /**
      * API publique utilisee par lead-handler.js pour bloquer l'envoi du
      * lead tant que le numero saisi n'est pas verifie.
