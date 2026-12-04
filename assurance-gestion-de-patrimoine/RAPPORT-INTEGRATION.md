@@ -94,6 +94,22 @@ Le champ `telephone_verifie` part à `oui`/`non` dans le CRM et dans Sheets.
 La vérification est **comptée dans l'audit du dépôt** (`tools/audit_fonctionnalites.py`
 → la page apparaît « équipée »).
 
+## Questionnaire aligné sur la v2
+
+La question « Souhaitez-vous faire le point avec un expert… ? » a été
+**retirée** de la v1, comme en v2 : le parcours enchaîne désormais
+**Q1 → Q3** et compte cinq questions (plus la sous-question Q4a).
+
+Les deux versions envoient donc exactement les mêmes clés au CRM :
+`question_1`, `reponse_1`, `question_3`, `reponse_3`, `question_4`,
+`reponse_4`, `question_4a`, `reponse_4a`, `question_5`, `reponse_5`
+(plus `questions_reponses` et `autre_info_fj`).
+
+**Qualification** (identique dans les deux versions) : le lead est
+`qualifie` s'il dispose de plus de 5 000 € à investir (`reponse_3 = Oui`)
+**et** s'il épargne régulièrement (`reponse_4 = Oui`). La condition
+« bilan avec un expert » a disparu avec la question.
+
 ## Champ « Société » (obligatoire)
 
 L'étape coordonnées comporte un champ **Société** (`name="societe"`,

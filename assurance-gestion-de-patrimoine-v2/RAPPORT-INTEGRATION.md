@@ -75,9 +75,14 @@ désormais Q1 → Q3.
 
 Conséquences techniques :
 
-- `data.qualification` repose uniquement sur `reponse_3` (« plus de 5 000 € à
-  investir »). La condition d'origine (`reponse_2` ET `reponse_3`) aurait rendu
-  tout le monde « non_qualifie », `reponse_2` n'existant plus.
+- `data.qualification` repose sur deux conditions : plus de 5 000 € à investir
+  (`reponse_3 = Oui`) **et** épargne régulière (`reponse_4 = Oui`). La question
+  « bilan avec un expert » ayant disparu des deux versions, la condition
+  `reponse_2` n'existe plus. Règle identique en v1.
+- Depuis l'alignement de la v1, les deux versions envoient exactement les mêmes
+  clés : `question_1`, `question_3`, `question_4`, `question_4a`, `question_5`
+  (la numérotation conserve ses trous d'origine pour ne pas changer les
+  colonnes du CRM).
 - `question_2` / `reponse_2` ne sont plus envoyés au CRM ni au Sheet ; ils
   disparaissent aussi de `questions_reponses`.
 

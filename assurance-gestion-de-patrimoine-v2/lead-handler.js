@@ -351,12 +351,13 @@ var GT_CONFIG = {
     // le CRM : toutes les paires question/réponse du formulaire dans un
     // seul champ lisible, en plus des champs question_N / reponse_N.
     data.questions_reponses = recap.join('\n');
-    // Qualification interne (jamais affichée) : possède plus de 5 000 € à
-    // investir. Sert au routage prioritaire côté CRM.
-    // La v2 ne pose plus la question « bilan avec un expert » : reponse_2 est
-    // toujours vide, la condition d'origine (reponse_2 ET reponse_3) rendait
-    // donc tout le monde « non_qualifie ». Seul reponse_3 compte ici.
-    data.qualification = data.reponse_3 === 'Oui' ? 'qualifie' : 'non_qualifie';
+    // Qualification interne (jamais affichée) : deux conditions mesurables —
+    // plus de 5 000 € à investir (reponse_3) ET capacité d'épargne régulière
+    // (reponse_4). La question « bilan avec un expert » (reponse_2) a été
+    // retirée des deux versions. Règle identique en v1.
+    data.qualification = (data.reponse_3 === 'Oui' && data.reponse_4 === 'Oui')
+      ? 'qualifie'
+      : 'non_qualifie';
 
     ['utm_source', 'utm_medium', 'utm_campaign', 'utm_content', 'utm_term', 'utm_id',
       'utm_category', 'utm_user', 'ltm_source', 'ltm_category', 'ltm_typ', 'ltm_user'].forEach(function (key) {

@@ -149,8 +149,9 @@ test('v2 : parcours complet Q4=Non, utm transmis, aucun clic transmis', async ()
     assert.equal(payload.data.reponse_4, 'Non');
     assert.equal(payload.data.reponse_4a, '');
     assert.equal(payload.data.telephone_verifie, 'oui');
-    // Qualification : « plus de 5 000 € à investir » (Q3 = Oui) suffit en v2.
-    assert.equal(payload.data.qualification, 'qualifie');
+    // Qualification : Q3 = Oui, mais Q4 = Non → le lead n'est pas qualifié
+    // (règle commune aux deux versions : investissement ET épargne régulière).
+    assert.equal(payload.data.qualification, 'non_qualifie');
     assert.match(payload.data.autre_info_fj, /Situation professionnelle : Salarié/);
     // Chaîne combinée des paires question/réponse, exigée par le CRM.
     assert.equal(payload.data.questions_reponses, payload.data.autre_info_fj);
@@ -184,7 +185,7 @@ test('v2 : Q4=Oui affiche Q4a, le récap la reprend et le retour arrière foncti
   } finally { c.dom.window.close(); }
 });
 
-test('v2 : les questions et réponses sont celles de la v1, sans Q2', () => {
+test('v2 : les questions et réponses sont identiques à la v1', () => {
   const lire = fichier => {
     const html = fs.readFileSync(path.join(root, fichier, 'index.html'), 'utf8');
     // Les espaces insécables de la typographie française sont neutralisées
@@ -198,12 +199,13 @@ test('v2 : les questions et réponses sont celles de la v1, sans Q2', () => {
   };
   const v1 = lire('assurance-gestion-de-patrimoine');
   const v2 = lire(site);
-  // La v2 a retiré la question « bilan avec un expert » (question_2 / reponse_2).
-  const sansQ2 = (liste) => liste.filter(([nom]) => !/^question_2$|^reponse_2$/.test(nom));
-  assert.deepEqual(v2.questions, sansQ2(v1.questions), 'intitulés question_N identiques hors Q2');
-  assert.deepEqual(v2.reponses, sansQ2(v1.reponses), 'options de réponse identiques hors Q2');
+  // Les deux versions ont la même structure : la question « bilan avec un
+  // expert » (question_2 / reponse_2) a été retirée des deux.
+  assert.deepEqual(v2.questions, v1.questions, 'intitulés question_N identiques');
+  assert.deepEqual(v2.reponses, v1.reponses, 'options de réponse identiques');
   assert.equal(v2.questions.length, 5);
-  assert.ok(!v1.questions.some(([nom]) => nom === 'question_2') === false, 'la v1 conserve Q2');
+  assert.deepEqual(v1.questions.map(([nom]) => nom), ['question_1', 'question_3', 'question_4', 'question_4a', 'question_5'],
+    'numérotation alignée : pas de question_2');
 });
 
 test('v2 : les images réelles existent et les scripts sont chargés dans l’ordre', () => {
