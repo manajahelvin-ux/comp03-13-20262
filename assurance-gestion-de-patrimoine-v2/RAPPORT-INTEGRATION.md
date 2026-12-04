@@ -46,7 +46,22 @@ partir de 900 px.
 | `merci/index.html` | Confirmation stand-alone, `noindex, nofollow` |
 | `robots.txt`, `sitemap.xml` | Indexation de la LP, exclusion de `/merci/` |
 
-## Questionnaire (identique à la v1, strictement celui fourni)
+## Questionnaire (identique à la v1, moins la question « bilan avec un expert »)
+
+La v2 pose **cinq questions** : situation professionnelle, plus de 5 000 € à
+investir, épargne régulière, montant épargné (si Q4 = Oui) et objectif
+principal. La question « Souhaitez-vous faire le point avec un expert… ? »
+(`question_2` / `reponse_2`) a été **supprimée** : le questionnaire enchaîne
+désormais Q1 → Q3.
+
+Conséquences techniques :
+
+- `data.qualification` repose uniquement sur `reponse_3` (« plus de 5 000 € à
+  investir »). La condition d'origine (`reponse_2` ET `reponse_3`) aurait rendu
+  tout le monde « non_qualifie », `reponse_2` n'existant plus.
+- `question_2` / `reponse_2` ne sont plus envoyés au CRM ni au Sheet ; ils
+  disparaissent aussi de `questions_reponses`.
+
 
 | Étape | Champ CRM | Question | Réponses |
 |---|---|---|---|
@@ -109,6 +124,30 @@ la v1 ; présence des images et ordre des scripts.
 | `img/photos/immobilier-880.jpg` / `-560.jpg` | remise de clés | Pexels — photo 8293700 |
 | `img/photos/transmission-880.jpg` / `-560.jpg` | couple senior et conseillère | Pexels — photo 8441778 |
 
+## Vérification SMS : numéro verrouillé
+
+Une fois le code validé, le champ téléphone passe en `readOnly` : il reste
+lisible et envoyé avec le formulaire, mais n'est plus modifiable
+(`aria-readonly="true"`, fond grisé, curseur interdit). Toute frappe est
+annulée (`beforeinput`, `keydown`, `paste`, `drop`) et, si une écriture
+programmatique passe malgré tout (autofill, extension), la valeur vérifiée est
+restaurée et le verrou conservé. Le verrou n'est levé que par `resetAll()`.
+
+## Bandeau assureurs : logos bornés
+
+Les sources ont des ratios très différents (AXA 145x112, Mercer 709x112) : à
+hauteur égale, Mercer occupait la moitié du bandeau. Les logos sont désormais
+bornés **en hauteur et en largeur** :
+
+| Palier | Hauteur | Largeur max | MMA (compact) |
+|---|---|---|---|
+| mobile (< 560 px) | 32 px | 96 px | 42 / 48 px |
+| tablette | 40 px | 130 px | 52 / 60 px |
+| grand écran (≥ 900 px) | 48 px | 160 px | 60 / 70 px |
+
+Le défilement, la pause au survol et le respect de `prefers-reduced-motion`
+sont inchangés.
+
 ## Champ « Société » (obligatoire)
 
 L'étape coordonnées comporte un champ **Société** (`name="societe"`,
@@ -146,6 +185,16 @@ aux couleurs de la v2. Le choix est enregistré dans le cookie
 **Contrat v2 respecté** : aucun `dataLayer`, aucun `gtag`, aucun conteneur GTM.
 Le cookie est posé et les préférences sont lisibles, mais aucune balise de
 mesure n'est appelée.
+
+## Typographie : ponctuation jamais orpheline
+
+Les espaces avant `?`, `!`, `;`, `:` et `»` sont des espaces insécables
+(`U+00A0`), ainsi que l'espace qui suit ces signes : un signe de ponctuation ne
+peut plus passer seul à la ligne. Les blocs de texte courants
+(`.step__question`, `.step__hint`, `.choice__label`, `.field__label`,
+`.consent`, `.field__error`, `.form-status`, `.form-note`, messages SMS)
+reçoivent `text-wrap: pretty`, `overflow-wrap: break-word`, `hyphens: none` et
+`orphans`/`widows: 2`.
 
 ## Avant mise en ligne
 

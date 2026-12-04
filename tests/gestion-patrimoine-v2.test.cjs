@@ -111,9 +111,7 @@ test('v2 : parcours complet Q4=Non, utm transmis, aucun clic transmis', async ()
     assert.equal(c.current().querySelector('.step__question').id, 'q1-title');
     assert.equal(await next(c), 'q1-title', 'pas d’avance sans réponse');
     await pick(c, 'reponse_1', 'Salarié');
-    assert.equal(await next(c), 'q2-title');
-    await pick(c, 'reponse_2', 'Oui');
-    assert.equal(await next(c), 'q3-title');
+    assert.equal(await next(c), 'q3-title', 'Q2 « bilan avec un expert » supprimée');
     await pick(c, 'reponse_3', 'Oui');
     assert.equal(await next(c), 'q4-title');
     await pick(c, 'reponse_4', 'Non');
@@ -151,6 +149,7 @@ test('v2 : parcours complet Q4=Non, utm transmis, aucun clic transmis', async ()
     assert.equal(payload.data.reponse_4, 'Non');
     assert.equal(payload.data.reponse_4a, '');
     assert.equal(payload.data.telephone_verifie, 'oui');
+    // Qualification : « plus de 5 000 € à investir » (Q3 = Oui) suffit en v2.
     assert.equal(payload.data.qualification, 'qualifie');
     assert.match(payload.data.autre_info_fj, /Situation professionnelle : Salarié/);
     // Chaîne combinée des paires question/réponse, exigée par le CRM.
@@ -167,7 +166,7 @@ test('v2 : Q4=Oui affiche Q4a, le récap la reprend et le retour arrière foncti
   const c = await setup();
   try {
     await pick(c, 'reponse_1', 'Retraité'); await next(c);
-    await pick(c, 'reponse_2', 'Oui'); await next(c);
+    assert.equal(await next(c), 'q3-title');
     await pick(c, 'reponse_3', 'Oui'); await next(c);
     await pick(c, 'reponse_4', 'Oui');
     assert.equal(await next(c), 'q4a-title');
@@ -185,20 +184,26 @@ test('v2 : Q4=Oui affiche Q4a, le récap la reprend et le retour arrière foncti
   } finally { c.dom.window.close(); }
 });
 
-test('v2 : les six questions et les réponses sont identiques à la v1', () => {
+test('v2 : les questions et réponses sont celles de la v1, sans Q2', () => {
   const lire = fichier => {
     const html = fs.readFileSync(path.join(root, fichier, 'index.html'), 'utf8');
+    // Les espaces insécables de la typographie française sont neutralisées
+    // pour comparer le texte des libellés, pas leur codage.
+    const normaliser = (texte) => texte.replace(/\u00a0/g, ' ');
     const questions = [...html.matchAll(/<input type="hidden" name="(question_[^"]+)" value="([^"]*)"/g)]
-      .map(m => [m[1], m[2]]);
+      .map(m => [m[1], normaliser(m[2])]);
     const reponses = [...html.matchAll(/<input class="choice__input" type="radio" name="(reponse_[^"]+)" value="([^"]*)"/g)]
-      .map(m => [m[1], m[2]]);
+      .map(m => [m[1], normaliser(m[2])]);
     return { questions, reponses };
   };
   const v1 = lire('assurance-gestion-de-patrimoine');
   const v2 = lire(site);
-  assert.deepEqual(v2.questions, v1.questions, 'intitulés question_N identiques');
-  assert.deepEqual(v2.reponses, v1.reponses, 'options de réponse identiques');
-  assert.equal(v2.questions.length, 6);
+  // La v2 a retiré la question « bilan avec un expert » (question_2 / reponse_2).
+  const sansQ2 = (liste) => liste.filter(([nom]) => !/^question_2$|^reponse_2$/.test(nom));
+  assert.deepEqual(v2.questions, sansQ2(v1.questions), 'intitulés question_N identiques hors Q2');
+  assert.deepEqual(v2.reponses, sansQ2(v1.reponses), 'options de réponse identiques hors Q2');
+  assert.equal(v2.questions.length, 5);
+  assert.ok(!v1.questions.some(([nom]) => nom === 'question_2') === false, 'la v1 conserve Q2');
 });
 
 test('v2 : les images réelles existent et les scripts sont chargés dans l’ordre', () => {
@@ -225,8 +230,7 @@ test('v2 : la réponse choisie fait avancer seule, sauf dernière étape', async
     await wait(120);
     assert.equal(c.current().querySelector('.step__question').id, 'q1-title', 'pas d’avance instantanée');
     await wait(320);
-    assert.equal(c.current().querySelector('.step__question').id, 'q2-title', 'avance automatique après la pause');
-    await pick(c, 'reponse_2', 'Oui'); await wait(440);
+    assert.equal(c.current().querySelector('.step__question').id, 'q3-title', 'avance automatique après la pause');
     assert.equal(c.current().querySelector('.step__question').id, 'q3-title');
     await pick(c, 'reponse_3', 'Oui'); await wait(440);
     await pick(c, 'reponse_4', 'Oui'); await wait(440);
@@ -261,13 +265,17 @@ test('v2 : le bandeau assureurs défile (piste dupliquée, logos réels)', () =>
   assert.match(css, /\.ticker__track\s*\{[^}]*animation:[^}]*ticker-defile/);
   assert.match(css, /@keyframes ticker-defile/);
   assert.match(css, /animation-play-state:\s*paused/, 'pause au survol');
-  // Logos en grand format et en couleur : aucune désaturation, et une
-  // hauteur d'affichage généreuse y compris sur mobile.
+  // Logos en couleur, de taille mesurée : la hauteur ET la largeur sont bornées
+  // (les sources vont de 145x112 à 709x112), sinon Mercer écrase le bandeau.
   assert.doesNotMatch(css, /\.ticker__logo[^{]*\{[^}]*grayscale/, 'logos en couleur');
   assert.doesNotMatch(css, /\.ticker__logo[^{]*\{[^}]*opacity:\s*0?\.[0-9]/, 'logos pleinement opaques');
   const hauteurs = [...css.matchAll(/\.ticker__logo\s*\{\s*height:\s*(\d+)px/g)].map(m => Number(m[1]));
   assert.ok(hauteurs.length >= 3, 'une hauteur par palier d’écran');
-  assert.ok(Math.min(...hauteurs) >= 56, 'au moins 56 px sur mobile (avant : 38 px) : ' + hauteurs);
+  assert.ok(Math.max(...hauteurs) <= 48, 'logos réduits, 48 px maximum en desktop : ' + hauteurs);
+  assert.ok(Math.min(...hauteurs) >= 28, 'lisibles sur mobile : ' + hauteurs);
+  const largeurs = [...css.matchAll(/\.ticker__logo\s*\{[^}]*max-width:\s*(\d+)px/g)].map(m => Number(m[1]));
+  assert.ok(largeurs.length >= 3, 'une largeur maximale par palier : ' + largeurs);
+  assert.ok(Math.max(...largeurs) <= 160, 'largeur bornée sur grand écran : ' + largeurs);
   // Le MMA, logo compact, reçoit une taille optique supérieure.
   assert.match(html, /class="ticker__logo ticker__logo--compact" src="img\/marques\/mma\.png"/);
   assert.match(css, /\.ticker__logo--compact\s*\{\s*height:\s*\d+px/);
@@ -342,4 +350,43 @@ test('v2 : bannière cookies — refus et visite de retour', async () => {
     assert.notEqual(retour.w.document.getElementById('content-cookie').style.display, 'flex');
     assert.equal(retour.w.lpLead.tracking().preferences.analytics, true);
   } finally { retour.dom.window.close(); }
+});
+
+test('v2 : le numéro est verrouillé après validation du code SMS', async () => {
+  const c = await setup();
+  try {
+    await pick(c, 'reponse_1', 'Salarié'); await next(c);
+    await pick(c, 'reponse_3', 'Oui'); await next(c);
+    await pick(c, 'reponse_4', 'Non'); await next(c);
+    await pick(c, 'reponse_5', 'Réduire mes impôts'); await next(c);
+
+    const tel = c.form.querySelector('[name="telephone"]');
+    tel.value = '0607080910';
+    tel.dispatchEvent(new c.w.Event('input', { bubbles: true }));
+    assert.equal(tel.readOnly, false, 'modifiable avant vérification');
+
+    c.form.querySelector('.sms-send').click();
+    await wait(120);
+    c.form.querySelector('.sms-code').value = '123456';
+    c.form.querySelector('.sms-check').click();
+    await wait(200);
+
+    assert.equal(c.w.smsVerification.estVerifie(), true);
+    assert.equal(tel.readOnly, true, 'champ verrouillé');
+    assert.equal(tel.getAttribute('aria-readonly'), 'true');
+
+    // La frappe est annulée.
+    const frappe = new c.w.Event('beforeinput', { bubbles: true, cancelable: true });
+    tel.dispatchEvent(frappe);
+    assert.equal(frappe.defaultPrevented, true, 'frappe bloquée');
+
+    // Même une écriture forcée (autofill, extension) est annulée.
+    tel.value = '0700000000';
+    tel.dispatchEvent(new c.w.Event('input', { bubbles: true }));
+    await wait(40);
+    assert.equal(tel.value, '0607080910', 'valeur vérifiée restaurée');
+    assert.equal(c.w.smsVerification.estVerifie(), true, 'le verrou n’est pas levé');
+    assert.equal(c.w.lpLead.preview().payload.data.telephone, '0607080910');
+    assert.equal(c.w.lpLead.preview().payload.data.telephone_verifie, 'oui');
+  } finally { c.dom.window.close(); }
 });
