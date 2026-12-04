@@ -390,3 +390,36 @@ test('v2 : le numéro est verrouillé après validation du code SMS', async () =
     assert.equal(c.w.lpLead.preview().payload.data.telephone_verifie, 'oui');
   } finally { c.dom.window.close(); }
 });
+
+test('v2 : le hero bascule au 1er janvier et une seule accroche est visible', async () => {
+  const html = fs.readFileSync(path.join(root, site, 'index.html'), 'utf8');
+  // Les deux accroches sont dans le HTML (indexation, noscript).
+  assert.match(html, /data-hero-title="fin-annee"[\s\S]*?Faites le point sur votre patrimoine avant le/);
+  assert.match(html, /data-hero-title="nouvelle-annee"[\s\S]*?Prenez de l['’]avance sur vos projets patrimoniaux en/);
+  assert.match(html, /data-hero-lead="fin-annee"[\s\S]*?réduire votre impôt sur les revenus de 2026/);
+  assert.match(html, /data-hero-lead="nouvelle-annee"[\s\S]*?optimiser votre fiscalité en 2027/);
+  // L'ancien titre a disparu.
+  assert.doesNotMatch(html, /mérite mieux qu['’]une/, 'ancien hero retiré');
+  const css = fs.readFileSync(path.join(root, site, 'style.css'), 'utf8');
+  assert.match(css, /\.hero-copy \[hidden\]\s*\{\s*display:\s*none !important/, 'une seule accroche visible');
+
+  // Aujourd'hui (2026) : accroche fin d'année.
+  const c = await setup();
+  try {
+    const periode = c.w.document.documentElement.getAttribute('data-hero-periode');
+    const visible = (sel) => [...c.w.document.querySelectorAll(sel)].filter((e) => !e.hasAttribute('hidden'));
+    const titres = visible('[data-hero-title]');
+    const chapeaux = visible('[data-hero-lead]');
+    assert.equal(titres.length, 1, 'un seul titre visible');
+    assert.equal(chapeaux.length, 1, 'un seul chapeau visible');
+    if (new Date().getFullYear() >= 2027) {
+      assert.equal(periode, 'nouvelle-annee');
+      assert.match(titres[0].textContent, /Prenez de l['’]avance .* 2027/);
+    } else {
+      assert.equal(periode, 'fin-annee');
+      assert.match(titres[0].textContent, /Faites le point .* 31 décembre/);
+      assert.match(chapeaux[0].textContent, /impôt sur les revenus de 2026/);
+    }
+    assert.ok(titres[0].querySelector('em'), 'le mot accentué reste en couleur');
+  } finally { c.dom.window.close(); }
+});
