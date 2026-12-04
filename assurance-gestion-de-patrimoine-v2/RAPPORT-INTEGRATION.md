@@ -152,11 +152,16 @@ annulée (`beforeinput`, `keydown`, `paste`, `drop`) et, si une écriture
 programmatique passe malgré tout (autofill, extension), la valeur vérifiée est
 restaurée et le verrou conservé. Le verrou n'est levé que par `resetAll()`.
 
-## Bandeau assureurs : logos bornés
+## Bandeau assureurs : cinq logos, tailles bornées
 
-Les sources ont des ratios très différents (AXA 145x112, Mercer 709x112) : à
-hauteur égale, Mercer occupait la moitié du bandeau. Les logos sont désormais
-bornés **en hauteur et en largeur** :
+Le bandeau affiche **cinq assureurs** : AXA, Allianz, MMA, Macif et Garance.
+**Hiscox et Mercer ont été retirés** à la demande du client (les fichiers
+`img/marques/hiscox.png` et `mercer.png` restent présents mais ne sont plus
+référencés).
+
+Les sources ont des ratios différents (AXA 145x112, Macif 422x112) : à hauteur
+égale, un logo large occupait la moitié du bandeau. Les logos sont bornés **en
+hauteur et en largeur** :
 
 | Palier | Hauteur | Largeur max | MMA (compact) |
 |---|---|---|---|
@@ -166,6 +171,12 @@ bornés **en hauteur et en largeur** :
 
 Le défilement, la pause au survol et le respect de `prefers-reduced-motion`
 sont inchangés.
+
+**Point de vigilance avec cinq logos** : la boucle translate la piste de -50 %.
+Si la demi-piste est plus étroite que l'écran, un trou apparaît à droite. La
+piste porte donc `min-width: 100vw` et chaque groupe `min-width: 50vw`
+(`justify-content: space-around`), ce qui garantit une couverture complète de
+360 px à 3840 px.
 
 ## Champ « Société » (obligatoire)
 
