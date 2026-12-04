@@ -188,11 +188,10 @@
               <!-- Intitulés des questions (schéma CRM question_N / reponse_N) -->
               <div class="hidden-fields" aria-hidden="true">
                 <input type="hidden" name="question_1" value="Quelle est votre situation professionnelle actuelle ?" data-short="Situation professionnelle">
-                <input type="hidden" name="question_2" value="Souhaitez-vous faire le point avec un expert en gestion de patrimoine pour identifier les pistes d'optimisation adaptées à votre situation ?" data-short="Bilan avec un expert">
-                <input type="hidden" name="question_3" value="Disposez-vous actuellement de plus de 5 000 € à investir ?" data-short="Plus de 5 000 € à investir">
-                <input type="hidden" name="question_4" value="Avez-vous la possibilité d'épargner régulièrement ?" data-short="Épargne régulière">
-                <input type="hidden" name="question_4a" value="Quel montant pouvez-vous épargner chaque mois ?" data-short="Épargne mensuelle">
-                <input type="hidden" name="question_5" value="Quel est votre objectif principal ?" data-short="Objectif principal">
+                <input type="hidden" name="question_2" value="Disposez-vous actuellement de plus de 5 000 € à investir ?" data-short="Plus de 5 000 € à investir">
+                <input type="hidden" name="question_3" value="Avez-vous la possibilité d'épargner régulièrement ?" data-short="Épargne régulière">
+                <input type="hidden" name="question_3a" value="Quel montant pouvez-vous épargner chaque mois ?" data-short="Épargne mensuelle">
+                <input type="hidden" name="question_4" value="Quel est votre objectif principal ?" data-short="Objectif principal">
               </div>
 
               <div class="steps" id="lp-steps">
@@ -236,9 +235,9 @@
                   </div>
                 </div>
 
-                <!-- Q2 -->
+                <!-- Q3 -->
                 <div class="step" data-form="step" aria-hidden="true">
-                  <p class="step__question" id="q2-title" tabindex="-1">Souhaitez-vous faire le point avec un expert en gestion de patrimoine pour identifier les pistes d’optimisation adaptées à votre situation ?</p>
+                  <p class="step__question" id="q2-title" tabindex="-1">Disposez-vous actuellement de plus de 5 000 € à investir ?</p>
                   <fieldset class="choices choices--2" role="radiogroup" aria-labelledby="q2-title">
                     <label class="choice">
                       <input class="choice__input" type="radio" name="reponse_2" value="Oui" required>
@@ -263,9 +262,9 @@
                   </div>
                 </div>
 
-                <!-- Q3 -->
+                <!-- Q4 -->
                 <div class="step" data-form="step" aria-hidden="true">
-                  <p class="step__question" id="q3-title" tabindex="-1">Disposez-vous actuellement de plus de 5 000 € à investir ?</p>
+                  <p class="step__question" id="q3-title" tabindex="-1">Avez-vous la possibilité d’épargner régulièrement ?</p>
                   <fieldset class="choices choices--2" role="radiogroup" aria-labelledby="q3-title">
                     <label class="choice">
                       <input class="choice__input" type="radio" name="reponse_3" value="Oui" required>
@@ -290,69 +289,42 @@
                   </div>
                 </div>
 
-                <!-- Q4 -->
-                <div class="step" data-form="step" aria-hidden="true">
-                  <p class="step__question" id="q4-title" tabindex="-1">Avez-vous la possibilité d’épargner régulièrement ?</p>
-                  <fieldset class="choices choices--2" role="radiogroup" aria-labelledby="q4-title">
-                    <label class="choice">
-                      <input class="choice__input" type="radio" name="reponse_4" value="Oui" required>
-                      <span class="choice__label">Oui</span>
-                      <span class="choice__mark" aria-hidden="true"></span>
-                    </label>
-                    <label class="choice">
-                      <input class="choice__input" type="radio" name="reponse_4" value="Non" required>
-                      <span class="choice__label">Non</span>
-                      <span class="choice__mark" aria-hidden="true"></span>
-                    </label>
-                  </fieldset>
-                  <p class="step__error" role="alert"></p>
-                  <div class="nav-buttons">
-                    <button class="btn btn--primary" type="button" data-form="next-btn">
-                      Continuer
-                      <svg class="btn__arrow" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
-                    </button>
-                  </div>
-                  <div class="step-back">
-                    <button class="btn btn--ghost" type="button" data-form="back-btn">Précédent</button>
-                  </div>
-                </div>
-
                 <!-- Q4a — affichée uniquement si Q4 = Oui -->
-                <div class="step" data-form="step" data-show-if="reponse_4=Oui" aria-hidden="true" hidden>
-                  <p class="step__question" id="q4a-title" tabindex="-1">Quel montant pouvez-vous épargner chaque mois ?</p>
-                  <fieldset class="choices" role="radiogroup" aria-labelledby="q4a-title">
+                <div class="step" data-form="step" data-show-if="reponse_3=Oui" aria-hidden="true" hidden>
+                  <p class="step__question" id="q3a-title" tabindex="-1">Quel montant pouvez-vous épargner chaque mois ?</p>
+                  <fieldset class="choices" role="radiogroup" aria-labelledby="q3a-title">
                     <label class="choice">
-                      <input class="choice__input" type="radio" name="reponse_4a" value="Moins de 100 €" required>
+                      <input class="choice__input" type="radio" name="reponse_3a" value="Moins de 100 €" required>
                       <span class="choice__label">Moins de 100 €</span>
                       <span class="choice__mark" aria-hidden="true"></span>
                     </label>
                     <label class="choice">
-                      <input class="choice__input" type="radio" name="reponse_4a" value="De 100 € à 200 €" required>
+                      <input class="choice__input" type="radio" name="reponse_3a" value="De 100 € à 200 €" required>
                       <span class="choice__label">De 100 € à 200 €</span>
                       <span class="choice__mark" aria-hidden="true"></span>
                     </label>
                     <label class="choice">
-                      <input class="choice__input" type="radio" name="reponse_4a" value="De 200 € à 300 €" required>
+                      <input class="choice__input" type="radio" name="reponse_3a" value="De 200 € à 300 €" required>
                       <span class="choice__label">De 200 € à 300 €</span>
                       <span class="choice__mark" aria-hidden="true"></span>
                     </label>
                     <label class="choice">
-                      <input class="choice__input" type="radio" name="reponse_4a" value="De 300 € à 500 €" required>
+                      <input class="choice__input" type="radio" name="reponse_3a" value="De 300 € à 500 €" required>
                       <span class="choice__label">De 300 € à 500 €</span>
                       <span class="choice__mark" aria-hidden="true"></span>
                     </label>
                     <label class="choice">
-                      <input class="choice__input" type="radio" name="reponse_4a" value="De 500 € à 1 000 €" required>
+                      <input class="choice__input" type="radio" name="reponse_3a" value="De 500 € à 1 000 €" required>
                       <span class="choice__label">De 500 € à 1 000 €</span>
                       <span class="choice__mark" aria-hidden="true"></span>
                     </label>
                     <label class="choice">
-                      <input class="choice__input" type="radio" name="reponse_4a" value="De 1 000 € à 2 000 €" required>
+                      <input class="choice__input" type="radio" name="reponse_3a" value="De 1 000 € à 2 000 €" required>
                       <span class="choice__label">De 1 000 € à 2 000 €</span>
                       <span class="choice__mark" aria-hidden="true"></span>
                     </label>
                     <label class="choice">
-                      <input class="choice__input" type="radio" name="reponse_4a" value="Plus de 2 000 €" required>
+                      <input class="choice__input" type="radio" name="reponse_3a" value="Plus de 2 000 €" required>
                       <span class="choice__label">Plus de 2 000 €</span>
                       <span class="choice__mark" aria-hidden="true"></span>
                     </label>
@@ -371,35 +343,35 @@
 
                 <!-- Q5 -->
                 <div class="step" data-form="step" aria-hidden="true">
-                  <p class="step__question" id="q5-title" tabindex="-1">Quel est votre objectif principal ?</p>
-                  <fieldset class="choices" role="radiogroup" aria-labelledby="q5-title">
+                  <p class="step__question" id="q4-title" tabindex="-1">Quel est votre objectif principal ?</p>
+                  <fieldset class="choices" role="radiogroup" aria-labelledby="q4-title">
                     <label class="choice">
-                      <input class="choice__input" type="radio" name="reponse_5" value="Réduire mes impôts" required>
+                      <input class="choice__input" type="radio" name="reponse_4" value="Réduire mes impôts" required>
                       <span class="choice__label">Réduire mes impôts</span>
                       <span class="choice__mark" aria-hidden="true"></span>
                     </label>
                     <label class="choice">
-                      <input class="choice__input" type="radio" name="reponse_5" value="Préparer ma retraite" required>
+                      <input class="choice__input" type="radio" name="reponse_4" value="Préparer ma retraite" required>
                       <span class="choice__label">Préparer ma retraite</span>
                       <span class="choice__mark" aria-hidden="true"></span>
                     </label>
                     <label class="choice">
-                      <input class="choice__input" type="radio" name="reponse_5" value="Investir dans l’immobilier" required>
+                      <input class="choice__input" type="radio" name="reponse_4" value="Investir dans l’immobilier" required>
                       <span class="choice__label">Investir dans l’immobilier</span>
                       <span class="choice__mark" aria-hidden="true"></span>
                     </label>
                     <label class="choice">
-                      <input class="choice__input" type="radio" name="reponse_5" value="Placer une somme disponible" required>
+                      <input class="choice__input" type="radio" name="reponse_4" value="Placer une somme disponible" required>
                       <span class="choice__label">Placer une somme disponible</span>
                       <span class="choice__mark" aria-hidden="true"></span>
                     </label>
                     <label class="choice">
-                      <input class="choice__input" type="radio" name="reponse_5" value="Optimiser la transmission de mon patrimoine" required>
+                      <input class="choice__input" type="radio" name="reponse_4" value="Optimiser la transmission de mon patrimoine" required>
                       <span class="choice__label">Optimiser la transmission de mon patrimoine</span>
                       <span class="choice__mark" aria-hidden="true"></span>
                     </label>
                     <label class="choice">
-                      <input class="choice__input" type="radio" name="reponse_5" value="Être conseillé pour optimiser mon patrimoine dans son ensemble" required>
+                      <input class="choice__input" type="radio" name="reponse_4" value="Être conseillé pour optimiser mon patrimoine dans son ensemble" required>
                       <span class="choice__label">Être conseillé pour optimiser mon patrimoine dans son ensemble</span>
                       <span class="choice__mark" aria-hidden="true"></span>
                     </label>

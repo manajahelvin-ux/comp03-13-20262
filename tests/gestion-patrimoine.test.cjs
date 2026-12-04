@@ -86,9 +86,8 @@ async function parcoursJusquAuxCoordonnees(c) {
   c.pick('reponse_1', 'Salarié'); c.next(); await wait();
   c.pick('reponse_2', 'Oui'); c.next(); await wait();
   c.pick('reponse_3', 'Oui'); c.next(); await wait();
-  c.pick('reponse_4', 'Oui'); c.next(); await wait();
-  c.pick('reponse_4a', 'De 300 € à 500 €'); c.next(); await wait();
-  c.pick('reponse_5', 'Préparer ma retraite'); c.next(); await wait();
+  c.pick('reponse_3a', 'De 300 € à 500 €'); c.next(); await wait();
+  c.pick('reponse_4', 'Préparer ma retraite'); c.next(); await wait();
   assert.equal(c.current(), 'coords-title');
 }
 
@@ -113,7 +112,7 @@ test(`${site} : structure SEO, tracking et contrat de capture`, () => {
   // Formulaire marqué pour la capture, identité CRM posée.
   assert.match(text, /data-ubepro-lead="1"/);
   assert.match(text, /data-form-id="p31854860271594g"/);
-  assert.equal((text.match(/data-form="step"/g) || []).length, 7);
+  assert.equal((text.match(/data-form="step"/g) || []).length, 6);
 });
 
 test(`${site} : le questionnaire respecte strictement les 5 questions et la sous-question Q4a`, () => {
@@ -122,9 +121,8 @@ test(`${site} : le questionnaire respecte strictement les 5 questions et la sous
     reponse_1: ['Salarié', 'Chef d’entreprise, salarié ou non salarié', 'Profession libérale', 'Retraité', 'Autre statut'],
     reponse_2: ['Oui', 'Non'],
     reponse_3: ['Oui', 'Non'],
-    reponse_4: ['Oui', 'Non'],
-    reponse_4a: ['Moins de 100 €', 'De 100 € à 200 €', 'De 200 € à 300 €', 'De 300 € à 500 €', 'De 500 € à 1 000 €', 'De 1 000 € à 2 000 €', 'Plus de 2 000 €'],
-    reponse_5: ['Réduire mes impôts', 'Préparer ma retraite', 'Investir dans l’immobilier', 'Placer une somme disponible', 'Optimiser la transmission de mon patrimoine', 'Être conseillé pour optimiser mon patrimoine dans son ensemble']
+    reponse_3a: ['Moins de 100 €', 'De 100 € à 200 €', 'De 200 € à 300 €', 'De 300 € à 500 €', 'De 500 € à 1 000 €', 'De 1 000 € à 2 000 €', 'Plus de 2 000 €'],
+    reponse_4: ['Réduire mes impôts', 'Préparer ma retraite', 'Investir dans l’immobilier', 'Placer une somme disponible', 'Optimiser la transmission de mon patrimoine', 'Être conseillé pour optimiser mon patrimoine dans son ensemble']
   };
   const dom = new JSDOM(text);
   const form = dom.window.document.querySelector('form[data-ubepro-lead="1"]');
@@ -134,8 +132,8 @@ test(`${site} : le questionnaire respecte strictement les 5 questions et la sous
   }
   // Q4a n'apparaît que si Q4 = Oui.
   const condition = form.querySelector('[data-show-if]');
-  assert.equal(condition.getAttribute('data-show-if'), 'reponse_4=Oui');
-  assert.equal(form.querySelector('[name="question_4a"]').getAttribute('data-short'), 'Épargne mensuelle');
+  assert.equal(condition.getAttribute('data-show-if'), 'reponse_3=Oui');
+  assert.equal(form.querySelector('[name="question_3a"]').getAttribute('data-short'), 'Épargne mensuelle');
   dom.window.close();
 });
 
@@ -153,20 +151,19 @@ test(`${site} : navigation, validation de chaque étape et progression`, async (
     c.pick('reponse_1', 'Profession libérale'); c.next(); await wait();
     c.pick('reponse_2', 'Oui'); c.next(); await wait();
     c.pick('reponse_3', 'Oui'); c.next(); await wait();
-    c.pick('reponse_4', 'Oui'); c.next(); await wait();
-    assert.equal(c.current(), 'q4a-title');
-    assert.equal(c.document.getElementById('lp-progress-step').textContent, 'Étape 5 / 7');
+    assert.equal(c.current(), 'q3a-title');
+    assert.equal(c.document.getElementById('lp-progress-step').textContent, 'Étape 4 / 6');
     c.next(); await wait();
-    assert.equal(c.current(), 'q4a-title');
-    c.pick('reponse_4a', 'Plus de 2 000 €'); c.next(); await wait();
-    c.pick('reponse_5', 'Réduire mes impôts'); c.next(); await wait();
+    assert.equal(c.current(), 'q3a-title');
+    c.pick('reponse_3a', 'Plus de 2 000 €'); c.next(); await wait();
+    c.pick('reponse_4', 'Réduire mes impôts'); c.next(); await wait();
     assert.equal(c.current(), 'coords-title');
-    assert.equal(c.document.getElementById('lp-progress-step').textContent, 'Étape 7 / 7');
+    assert.equal(c.document.getElementById('lp-progress-step').textContent, 'Étape 6 / 6');
     assert.equal(c.document.getElementById('lp-progress-label').textContent, '100 % réalisé');
     // Retour : les réponses restent cochées.
     c.back(); await wait();
-    assert.equal(c.current(), 'q5-title');
-    assert.equal(c.form.querySelector('input[name="reponse_5"]:checked').value, 'Réduire mes impôts');
+    assert.equal(c.current(), 'q4-title');
+    assert.equal(c.form.querySelector('input[name="reponse_4"]:checked').value, 'Réduire mes impôts');
   } finally { c.dom.window.close(); }
 });
 
@@ -174,18 +171,17 @@ test(`${site} : Q4a est ignorée quand Q4 = Non et le parcours reste cohérent`,
   const c = await setup();
   try {
     c.pick('reponse_1', 'Retraité'); c.next(); await wait();
-    c.pick('reponse_2', 'Oui'); c.next(); await wait();
+      c.pick('reponse_2', 'Non'); c.next(); await wait();
     c.pick('reponse_3', 'Non'); c.next(); await wait();
-    c.pick('reponse_4', 'Non'); c.next(); await wait();
-    assert.equal(c.current(), 'q5-title');
-    assert.equal(c.w.lpLead.stepCount(), 6);
-    assert.equal(c.document.getElementById('lp-progress-step').textContent, 'Étape 5 / 6');
+    assert.equal(c.current(), 'q4-title');
+    assert.equal(c.w.lpLead.stepCount(), 5);
+    assert.equal(c.document.getElementById('lp-progress-step').textContent, 'Étape 4 / 5');
     // Retour et bascule sur Oui : Q4a revient dans le parcours.
     c.back(); await wait();
-    c.pick('reponse_4', 'Oui'); c.next(); await wait();
-    assert.equal(c.current(), 'q4a-title');
-    assert.equal(c.w.lpLead.stepCount(), 7);
-    assert.equal(c.form.querySelector('input[name="reponse_4a"]:checked'), null);
+    c.pick('reponse_3', 'Oui'); c.next(); await wait();
+    assert.equal(c.current(), 'q3a-title');
+    assert.equal(c.w.lpLead.stepCount(), 6);
+    assert.equal(c.form.querySelector('input[name="reponse_3a"]:checked'), null);
   } finally { c.dom.window.close(); }
 });
 
@@ -252,7 +248,7 @@ test(`${site} : coordonnées, consentement RGPD, SMS et confirmation de livraiso
     assert.equal(payload.data.telephone_verifie, 'oui');
     assert.equal(payload.data.consentement, 'oui');
     assert.equal(payload.data.reponse_1, 'Salarié');
-    assert.equal(payload.data.reponse_4a, 'De 300 € à 500 €');
+    assert.equal(payload.data.reponse_3a, 'De 300 € à 500 €');
     assert.equal(payload.data.qualification, 'qualifie');
     assert.equal(payload.data.gclid, 'click-1');
     assert.equal(payload.data.msclkid, 'ms-1');
@@ -261,11 +257,11 @@ test(`${site} : coordonnées, consentement RGPD, SMS et confirmation de livraiso
     // Chaîne combinée : les paires question/réponse dans un seul champ.
     assert.match(payload.data.questions_reponses, /Situation professionnelle : Salarié/);
     assert.match(payload.data.questions_reponses, /Objectif principal : Préparer ma retraite/);
-    assert.equal(payload.data.questions_reponses.split('\n').length, 6, 'six paires question/réponse');
+    assert.equal(payload.data.questions_reponses.split('\n').length, 5, 'cinq paires question/réponse');
     assert.equal(payload.data.societe, 'Dupont Conseil');
     const sheet = c.requests.filter((r) => r.kind === 'sheet').at(-1).body;
     assert.equal(sheet.get('telephone_verifie'), 'oui');
-    assert.equal(sheet.get('reponse_5'), 'Préparer ma retraite');
+    assert.equal(sheet.get('reponse_4'), 'Préparer ma retraite');
     assert.equal(sheet.get('solution'), 'Salarié');
     assert.match(sheet.get('questions_reponses'), /Situation professionnelle : Salarié/);
   } finally { c.dom.window.close(); }
@@ -345,13 +341,11 @@ test(`${site} : la réponse choisie fait avancer seule`, async () => {
     assert.equal(c.current(), 'q1-title', 'pas d’avance instantanée');
     await wait(320);
     assert.equal(c.current(), 'q2-title', 'avance automatique');
-    c.pick('reponse_2', 'Oui'); await wait(440);
-    assert.equal(c.current(), 'q3-title');
     // Les coordonnées ne partent jamais toutes seules.
-    c.pick('reponse_3', 'Oui'); await wait(440);
-    c.pick('reponse_4', 'Non'); await wait(440);
-    assert.equal(c.current(), 'q5-title');
-    c.pick('reponse_5', 'Réduire mes impôts'); await wait(440);
+    c.pick('reponse_2', 'Oui'); await wait(440);
+    c.pick('reponse_3', 'Non'); await wait(440);
+    assert.equal(c.current(), 'q4-title');
+    c.pick('reponse_4', 'Réduire mes impôts'); await wait(440);
     assert.equal(c.current(), 'coords-title');
     c.fill({ telephone: '0607080910' });
     await wait(500);
