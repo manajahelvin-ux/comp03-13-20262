@@ -156,39 +156,42 @@ annulée (`beforeinput`, `keydown`, `paste`, `drop`) et, si une écriture
 programmatique passe malgré tout (autofill, extension), la valeur vérifiée est
 restaurée et le verrou conservé. Le verrou n'est levé que par `resetAll()`.
 
-## Bandeau assureurs : cinq logos, tailles bornées
+## Bandeau assureurs : dix logos, tailles bornées
 
-### Logo AXA : le carré institutionnel
+### Logo AXA : le fichier officiel fourni par le client
 
-Le premier logo AXA du bandeau était celui de l'entité néerlandaise
-(**AXA Verzekeringen**), avec la mention « VERZEKERINGEN » sous le carré.
-Il a été remplacé par le carré AXA institutionnel, sur fond transparent
-(`img/marques/axa.png`, 150×84, source : `agriculteur/img/Embleme-AXA.png`).
-Les attributs `width`/`height` des deux `<img>` du ticker suivent.
+Le logo d'origine était celui de l'entité néerlandaise (**AXA
+Verzekeringen**), avec la mention « VERZEKERINGEN » sous le carré.
+Le client a déposé le fichier officiel `axa-logo-solid-rgb-1.svg` (carré
+bleu `#00008F`, barre rouge `#FF1721`, lettrage blanc) à la racine du
+dossier v2.
 
-Le bandeau affiche **cinq assureurs** : AXA, Allianz, MMA, Macif et Garance.
-**Hiscox et Mercer ont été retirés** à la demande du client (les fichiers
-`img/marques/hiscox.png` et `mercer.png` restent présents mais ne sont plus
-référencés).
+Ce SVG est conservé tel quel comme source de référence. Il est rasterisé
+en `img/marques/axa.png` (224×224, fond transparent) — le reste du bandeau
+étant en PNG et le CSS pilotant la hauteur. Les deux `<img>` du ticker
+portent `width="112" height="112"`.
 
-Les sources ont des ratios différents (AXA 150x84, Macif 422x112) : à hauteur
-égale, un logo large occupait la moitié du bandeau. Les logos sont bornés **en
-hauteur et en largeur** :
+### Dix assureurs
 
-| Palier | Hauteur | Largeur max | MMA (compact) |
-|---|---|---|---|
-| mobile (< 560 px) | 32 px | 96 px | 42 / 48 px |
-| tablette | 40 px | 130 px | 52 / 60 px |
-| grand écran (≥ 900 px) | 48 px | 160 px | 60 / 70 px |
+Le bandeau affiche **dix assureurs**, chacun dupliqué dans les deux
+groupes de la piste :
 
-Le défilement, la pause au survol et le respect de `prefers-reduced-motion`
-sont inchangés.
+AXA · Allianz · MMA · Macif · Garance · AREAS · Generali · GAN ·
+SwissLife · Prévoir
 
-**Point de vigilance avec cinq logos** : la boucle translate la piste de -50 %.
-Si la demi-piste est plus étroite que l'écran, un trou apparaît à droite. La
-piste porte donc `min-width: 100vw` et chaque groupe `min-width: 50vw`
-(`justify-content: space-around`), ce qui garantit une couverture complète de
-360 px à 3840 px.
+Les cinq derniers ont été ajoutés à la demande du client. Sources :
+
+| Marque | Fichier | Source |
+|---|---|---|
+| AREAS | `areas.png` | site officiel areas.fr (logo vectoriel) |
+| Generali | `generali.png` | presse.generali.fr |
+| GAN | `gan.png` | worldvectorlogo (logo GAN Assurances) |
+| SwissLife | `swisslife.png` | brandfetch swisslife.fr |
+| Prévoir | `prevoir.png` | newsassurancespro.com |
+
+Les cinq logos ont été recadrés sur leur contenu utile et ramenés à
+120 px de haut. Le bandeau étant **sur fond blanc**, les logos à fond
+blanc s'y fondent sans détourage (pas de bord visible).
 
 ## Champ « Société » (obligatoire)
 

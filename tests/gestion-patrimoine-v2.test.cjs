@@ -260,23 +260,27 @@ test('v2 : le bandeau assureurs défile (piste dupliquée, logos réels)', () =>
   assert.equal((html.match(/class="ticker__group"/g) || []).length, 2, 'piste dupliquée pour la boucle');
   assert.match(html, /class="ticker__group" aria-hidden="true"/, 'la copie est masquée aux lecteurs d’écran');
   const logos = [...html.matchAll(/src="(img\/marques\/[^"]+)"/g)].map(m => m[1]);
-  // Cinq assureurs, chacun présent dans les deux groupes du ticker.
-  assert.equal(logos.length, 10, 'cinq logos x deux pistes');
-  assert.equal(new Set(logos).size, 5, 'cinq logos distincts');
+  // Dix assureurs, chacun présent dans les deux groupes du ticker.
+  assert.equal(logos.length, 20, 'dix logos x deux pistes');
+  assert.equal(new Set(logos).size, 10, 'dix logos distincts');
+  for (const marque of ['axa', 'allianz', 'mma', 'macif', 'garance',
+                        'areas', 'generali', 'gan', 'swisslife', 'prevoir']) {
+    assert.ok(new Set(logos).has('img/marques/' + marque + '.png'), 'Marque absente du bandeau : ' + marque);
+  }
   // Hiscox et Mercer ont été retirés à la demande du client.
   assert.doesNotMatch(html, /hiscox|mercer/i, 'Hiscox et Mercer absents du bandeau');
   for (const logo of new Set(logos)) {
     assert.ok(fs.existsSync(path.join(root, site, logo)), 'logo manquant : ' + logo);
   }
   assert.match(css, /\.ticker__track\s*\{[^}]*animation:[^}]*ticker-defile/);
-  // Cinq logos : la piste doit toujours couvrir un écran, sinon la boucle
+  // Dix logos : la piste doit toujours couvrir un écran, sinon la boucle
   // laisse un trou à droite.
   assert.match(css, /\.ticker__track\s*\{[^}]*min-width:\s*100vw/, 'piste au moins aussi large que l’écran');
   assert.match(css, /\.ticker__group\s*\{[^}]*min-width:\s*50vw/, 'chaque groupe couvre la moitié');
   assert.match(css, /@keyframes ticker-defile/);
   assert.match(css, /animation-play-state:\s*paused/, 'pause au survol');
   // Logos en couleur, de taille mesurée : la hauteur ET la largeur sont bornées
-  // (les sources vont de 145x112 à 709x112), sinon Mercer écrase le bandeau.
+  // (les sources vont de 77x64 à 428x112), sinon un logo large écrase le bandeau.
   assert.doesNotMatch(css, /\.ticker__logo[^{]*\{[^}]*grayscale/, 'logos en couleur');
   assert.doesNotMatch(css, /\.ticker__logo[^{]*\{[^}]*opacity:\s*0?\.[0-9]/, 'logos pleinement opaques');
   const hauteurs = [...css.matchAll(/\.ticker__logo\s*\{\s*height:\s*(\d+)px/g)].map(m => Number(m[1]));
