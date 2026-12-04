@@ -100,15 +100,24 @@ La question « Souhaitez-vous faire le point avec un expert… ? » a été
 **retirée** de la v1, comme en v2 : le parcours enchaîne désormais
 **Q1 → Q3** et compte cinq questions (plus la sous-question Q4a).
 
-Les deux versions envoient donc exactement les mêmes clés au CRM :
-`question_1`, `reponse_1`, `question_3`, `reponse_3`, `question_4`,
-`reponse_4`, `question_4a`, `reponse_4a`, `question_5`, `reponse_5`
+Les deux versions envoient donc exactement les mêmes clés au CRM, avec une
+**numérotation continue** de 1 à 4 :
+
+`question_1`, `reponse_1`, `question_2`, `reponse_2`, `question_3`,
+`reponse_3`, `question_3a`, `reponse_3a`, `question_4`, `reponse_4`
 (plus `questions_reponses` et `autre_info_fj`).
 
+| Étape | Question | Clé |
+|---|---|---|
+| 1 | Situation professionnelle | `question_1` / `reponse_1` |
+| 2 | Plus de 5 000 € à investir | `question_2` / `reponse_2` |
+| 3 | Épargne régulière | `question_3` / `reponse_3` |
+| 3a | Montant épargné (si Q3 = Oui) | `question_3a` / `reponse_3a` |
+| 4 | Objectif principal | `question_4` / `reponse_4` |
+
 **Qualification** (identique dans les deux versions) : le lead est
-`qualifie` s'il dispose de plus de 5 000 € à investir (`reponse_3 = Oui`)
-**et** s'il épargne régulièrement (`reponse_4 = Oui`). La condition
-« bilan avec un expert » a disparu avec la question.
+`qualifie` s'il dispose de plus de 5 000 € à investir (`reponse_2 = Oui`)
+**et** s'il épargne régulièrement (`reponse_3 = Oui`).
 
 ## Champ « Société » (obligatoire)
 

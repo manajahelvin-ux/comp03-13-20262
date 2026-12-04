@@ -111,12 +111,12 @@ test('v2 : parcours complet Q4=Non, utm transmis, aucun clic transmis', async ()
     assert.equal(c.current().querySelector('.step__question').id, 'q1-title');
     assert.equal(await next(c), 'q1-title', 'pas d’avance sans réponse');
     await pick(c, 'reponse_1', 'Salarié');
-    assert.equal(await next(c), 'q3-title', 'Q2 « bilan avec un expert » supprimée');
-    await pick(c, 'reponse_3', 'Oui');
-    assert.equal(await next(c), 'q4-title');
-    await pick(c, 'reponse_4', 'Non');
-    assert.equal(await next(c), 'q5-title', 'Q4a sautée quand Q4 = Non');
-    await pick(c, 'reponse_5', 'Réduire mes impôts');
+    assert.equal(await next(c), 'q2-title', 'Q2 « bilan avec un expert » supprimée');
+    await pick(c, 'reponse_2', 'Oui');
+    assert.equal(await next(c), 'q3-title');
+    await pick(c, 'reponse_3', 'Non');
+    assert.equal(await next(c), 'q4-title', 'Q4a sautée quand Q4 = Non');
+    await pick(c, 'reponse_4', 'Réduire mes impôts');
     assert.equal(await next(c), 'coords-title');
 
     for (const [name, value] of Object.entries({ telephone: '0607080910', mail: 'marie@example.test', nom: 'Test', prenom: 'Marie', societe: 'Test SAS' })) {
@@ -146,8 +146,8 @@ test('v2 : parcours complet Q4=Non, utm transmis, aucun clic transmis', async ()
     assert.ok(sheetKeys.includes('utm_source'));
 
     assert.equal(payload.data.reponse_1, 'Salarié');
-    assert.equal(payload.data.reponse_4, 'Non');
-    assert.equal(payload.data.reponse_4a, '');
+    assert.equal(payload.data.reponse_3, 'Non');
+    assert.equal(payload.data.reponse_3a, '');
     assert.equal(payload.data.telephone_verifie, 'oui');
     // Qualification : Q3 = Oui, mais Q4 = Non → le lead n'est pas qualifié
     // (règle commune aux deux versions : investissement ET épargne régulière).
@@ -167,21 +167,21 @@ test('v2 : Q4=Oui affiche Q4a, le récap la reprend et le retour arrière foncti
   const c = await setup();
   try {
     await pick(c, 'reponse_1', 'Retraité'); await next(c);
-    assert.equal(await next(c), 'q3-title');
-    await pick(c, 'reponse_3', 'Oui'); await next(c);
-    await pick(c, 'reponse_4', 'Oui');
-    assert.equal(await next(c), 'q4a-title');
-    await pick(c, 'reponse_4a', 'De 300 € à 500 €');
-    assert.equal(await next(c), 'q5-title');
-    await pick(c, 'reponse_5', 'Préparer ma retraite');
+    assert.equal(await next(c), 'q2-title');
+    await pick(c, 'reponse_2', 'Oui'); await next(c);
+    await pick(c, 'reponse_3', 'Oui');
+    assert.equal(await next(c), 'q3a-title');
+    await pick(c, 'reponse_3a', 'De 300 € à 500 €');
+    assert.equal(await next(c), 'q4-title');
+    await pick(c, 'reponse_4', 'Préparer ma retraite');
     assert.equal(await next(c), 'coords-title');
 
     c.current().querySelector('[data-form="back-btn"]').click(); await wait();
-    assert.equal(c.current().querySelector('.step__question').id, 'q5-title');
-    c.current().querySelector('[data-form="back-btn"]').click(); await wait();
-    assert.equal(c.current().querySelector('.step__question').id, 'q4a-title');
-    c.current().querySelector('[data-form="back-btn"]').click(); await wait();
     assert.equal(c.current().querySelector('.step__question').id, 'q4-title');
+    c.current().querySelector('[data-form="back-btn"]').click(); await wait();
+    assert.equal(c.current().querySelector('.step__question').id, 'q3a-title');
+    c.current().querySelector('[data-form="back-btn"]').click(); await wait();
+    assert.equal(c.current().querySelector('.step__question').id, 'q3-title');
   } finally { c.dom.window.close(); }
 });
 
@@ -204,7 +204,7 @@ test('v2 : les questions et réponses sont identiques à la v1', () => {
   assert.deepEqual(v2.questions, v1.questions, 'intitulés question_N identiques');
   assert.deepEqual(v2.reponses, v1.reponses, 'options de réponse identiques');
   assert.equal(v2.questions.length, 5);
-  assert.deepEqual(v1.questions.map(([nom]) => nom), ['question_1', 'question_3', 'question_4', 'question_4a', 'question_5'],
+  assert.deepEqual(v1.questions.map(([nom]) => nom), ['question_1', 'question_2', 'question_3', 'question_3a', 'question_4'],
     'numérotation alignée : pas de question_2');
 });
 
@@ -232,13 +232,13 @@ test('v2 : la réponse choisie fait avancer seule, sauf dernière étape', async
     await wait(120);
     assert.equal(c.current().querySelector('.step__question').id, 'q1-title', 'pas d’avance instantanée');
     await wait(320);
-    assert.equal(c.current().querySelector('.step__question').id, 'q3-title', 'avance automatique après la pause');
-    assert.equal(c.current().querySelector('.step__question').id, 'q3-title');
+    assert.equal(c.current().querySelector('.step__question').id, 'q2-title', 'avance automatique après la pause');
+    assert.equal(c.current().querySelector('.step__question').id, 'q2-title');
+    await pick(c, 'reponse_2', 'Oui'); await wait(440);
     await pick(c, 'reponse_3', 'Oui'); await wait(440);
-    await pick(c, 'reponse_4', 'Oui'); await wait(440);
-    assert.equal(c.current().querySelector('.step__question').id, 'q4a-title', 'Q4a aussi en automatique');
-    await pick(c, 'reponse_4a', 'De 100 € à 200 €'); await wait(440);
-    await pick(c, 'reponse_5', 'Placer une somme disponible'); await wait(440);
+    assert.equal(c.current().querySelector('.step__question').id, 'q3a-title', 'Q4a aussi en automatique');
+    await pick(c, 'reponse_3a', 'De 100 € à 200 €'); await wait(440);
+    await pick(c, 'reponse_4', 'Placer une somme disponible'); await wait(440);
     assert.equal(c.current().querySelector('.step__question').id, 'coords-title');
     // Les coordonnées ne partent jamais sans validation explicite.
     const tel = c.form.querySelector('[name="telephone"]');
@@ -249,7 +249,7 @@ test('v2 : la réponse choisie fait avancer seule, sauf dernière étape', async
     // Retour arrière : aucun minuteur parasite ne renvoie en avant.
     c.current().querySelector('[data-form="back-btn"]').click();
     await wait(500);
-    assert.equal(c.current().querySelector('.step__question').id, 'q5-title');
+    assert.equal(c.current().querySelector('.step__question').id, 'q4-title');
   } finally { c.dom.window.close(); }
 });
 
@@ -366,9 +366,9 @@ test('v2 : le numéro est verrouillé après validation du code SMS', async () =
   const c = await setup();
   try {
     await pick(c, 'reponse_1', 'Salarié'); await next(c);
-    await pick(c, 'reponse_3', 'Oui'); await next(c);
-    await pick(c, 'reponse_4', 'Non'); await next(c);
-    await pick(c, 'reponse_5', 'Réduire mes impôts'); await next(c);
+    await pick(c, 'reponse_2', 'Oui'); await next(c);
+    await pick(c, 'reponse_3', 'Non'); await next(c);
+    await pick(c, 'reponse_4', 'Réduire mes impôts'); await next(c);
 
     const tel = c.form.querySelector('[name="telephone"]');
     tel.value = '0607080910';

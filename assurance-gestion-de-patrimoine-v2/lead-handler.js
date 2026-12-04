@@ -351,11 +351,10 @@ var GT_CONFIG = {
     // le CRM : toutes les paires question/réponse du formulaire dans un
     // seul champ lisible, en plus des champs question_N / reponse_N.
     data.questions_reponses = recap.join('\n');
-    // Qualification interne (jamais affichée) : deux conditions mesurables —
-    // plus de 5 000 € à investir (reponse_3) ET capacité d'épargne régulière
-    // (reponse_4). La question « bilan avec un expert » (reponse_2) a été
-    // retirée des deux versions. Règle identique en v1.
-    data.qualification = (data.reponse_3 === 'Oui' && data.reponse_4 === 'Oui')
+    // Qualification interne (jamais affichée), commune aux deux versions :
+    // plus de 5 000 € à investir (question 2) ET épargne régulière (question 3).
+    // La question « bilan avec un expert » a été retirée des deux parcours.
+    data.qualification = (data.reponse_2 === 'Oui' && data.reponse_3 === 'Oui')
       ? 'qualifie'
       : 'non_qualifie';
 
@@ -433,8 +432,8 @@ var GT_CONFIG = {
       questions_reponses: clean(data.questions_reponses || data.autre_info_fj || '', 1500),
       qualification: data.qualification || ''
     };
-    ['question_1', 'reponse_1', 'question_3', 'reponse_3',
-      'question_4', 'reponse_4', 'question_4a', 'reponse_4a', 'question_5', 'reponse_5',
+    ['question_1', 'reponse_1', 'question_2', 'reponse_2',
+      'question_3', 'reponse_3', 'question_3a', 'reponse_3a', 'question_4', 'reponse_4',
       'source', 'categorie'].forEach(function (key) {
       sheet[key] = data[key] || '';
     });
