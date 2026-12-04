@@ -8,6 +8,13 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const { JSDOM } = require('jsdom');
+
+// Lit les dimensions réelles d'un PNG (champ IHDR) sans dépendance.
+function lireDimensionsPng(fichier) {
+  const buf = fs.readFileSync(fichier);
+  if (buf.toString('latin1', 1, 4) !== 'PNG') return [];
+  return [buf.readUInt32BE(16), buf.readUInt32BE(20)];
+}
 const root = path.resolve(__dirname, '..');
 const site = 'assurance-gestion-de-patrimoine-v2';
 const wait = (ms = 30) => new Promise(r => setTimeout(r, ms));
@@ -283,16 +290,28 @@ test('v2 : le bandeau assureurs défile (piste dupliquée, logos réels)', () =>
   // (les sources vont de 77x64 à 428x112), sinon un logo large écrase le bandeau.
   assert.doesNotMatch(css, /\.ticker__logo[^{]*\{[^}]*grayscale/, 'logos en couleur');
   assert.doesNotMatch(css, /\.ticker__logo[^{]*\{[^}]*opacity:\s*0?\.[0-9]/, 'logos pleinement opaques');
-  const hauteurs = [...css.matchAll(/\.ticker__logo\s*\{\s*height:\s*(\d+)px/g)].map(m => Number(m[1]));
-  assert.ok(hauteurs.length >= 3, 'une hauteur par palier d’écran');
-  assert.ok(Math.max(...hauteurs) <= 48, 'logos réduits, 48 px maximum en desktop : ' + hauteurs);
-  assert.ok(Math.min(...hauteurs) >= 28, 'lisibles sur mobile : ' + hauteurs);
-  const largeurs = [...css.matchAll(/\.ticker__logo\s*\{[^}]*max-width:\s*(\d+)px/g)].map(m => Number(m[1]));
-  assert.ok(largeurs.length >= 3, 'une largeur maximale par palier : ' + largeurs);
-  assert.ok(Math.max(...largeurs) <= 160, 'largeur bornée sur grand écran : ' + largeurs);
-  // Le MMA, logo compact, reçoit une taille optique supérieure.
-  assert.match(html, /class="ticker__logo ticker__logo--compact" src="img\/marques\/mma\.png"/);
-  assert.match(css, /\.ticker__logo--compact\s*\{\s*height:\s*\d+px/);
+  const hauteurs = [...css.matchAll(/\.ticker__logo\s*\{[^}]*height:\s*(\d+)px/g)].map(m => Number(m[1]));
+  assert.equal(hauteurs.length, 3, 'un gabarit par palier d’écran : ' + hauteurs);
+  assert.ok(Math.max(...hauteurs) <= 79, 'logos réduits, 79 px maximum en desktop : ' + hauteurs);
+  assert.ok(Math.min(...hauteurs) >= 46, 'lisibles sur mobile : ' + hauteurs);
+  const largeurs = [...css.matchAll(/\.ticker__logo\s*\{[^}]*width:\s*(\d+)px/g)].map(m => Number(m[1]));
+  assert.equal(largeurs.length, 3, 'une largeur par palier : ' + largeurs);
+  assert.ok(Math.max(...largeurs) <= 126, 'largeur bornée sur grand écran : ' + largeurs);
+  // Tous les logos ont la même taille : plus de classe « compact » ni de
+  // largeur maximale, qui laissaient les logos de ratios différents s'écarter.
+  assert.doesNotMatch(html, /ticker__logo--compact/, 'plus de cas particulier par logo');
+  assert.doesNotMatch(css, /ticker__logo--compact/, 'plus de cas particulier par logo');
+  assert.doesNotMatch(css, /\.ticker__logo\s*\{[^}]*max-width/, 'largeur fixe, pas de plafond souple');
+  // Chaque fichier est préparé sur le meme canevas 240x150 : c'est ce qui
+  // garantit que les dix logos occupent la même surface dans le bandeau.
+  for (const logo of new Set(logos)) {
+    const dims = lireDimensionsPng(path.join(root, site, logo));
+    assert.deepEqual(dims, [240, 150], logo + ' doit être sur le canevas 240x150, trouvé ' + dims.join('x'));
+  }
+  // Les balises <img> déclarent ce même gabarit.
+  const dimsHtml = new Set([...html.matchAll(/class="ticker__logo" src="img\/marques\/[a-z]+\.png" width="(\d+)" height="(\d+)"/g)]
+    .map(m => m[1] + 'x' + m[2]));
+  assert.deepEqual([...dimsHtml], ['240x150'], 'dimensions déclarées uniformes : ' + [...dimsHtml]);
   const repos = css.slice(css.indexOf('prefers-reduced-motion: reduce'));
   const blocRepos = repos.slice(0, repos.indexOf('}'));
   assert.match(css, /@media\s*\(prefers-reduced-motion:\s*reduce\)/, 'bloc mouvement réduit');

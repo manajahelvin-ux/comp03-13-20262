@@ -461,21 +461,19 @@ a:hover { color: var(--blue-dark); }
   gap: 0 clamp(48px, 7vw, 110px);
   padding-right: clamp(48px, 7vw, 110px);
 }
-/* Logos en couleur. Les sources ont des ratios différents (AXA 145x112,
-   Macif 422x112) : à hauteur égale, un logo large occupe une place démesurée.
-   On borne donc la hauteur ET la largeur pour un rendu équilibré.
-   Les logos compacts (MMA empile ses trois pastilles) gardent une taille
-   optique légèrement supérieure pour paraître au même niveau. */
+/* Logos en couleur, TOUS de la même taille.
+   Chaque logo est préparé sur un canevas commun 240x150 (ratio 1.6) : le
+   visuel y est centré et redimensionné à surface optique égale, si bien
+   qu'un logo large (Allianz) et un logo carré (AXA) pèsent pareil à l'écran.
+   Côté CSS il n'y a donc plus qu'un seul gabarit — pas de cas particulier. */
 .ticker__logo {
-  height: 40px;
-  max-width: 130px;
-  width: auto;
+  width: 104px;
+  height: 65px;
   flex: none;
   object-fit: contain;
   opacity: 1;
   transition: transform 0.2s ease;
 }
-.ticker__logo--compact { height: 52px; max-width: 60px; }
 .ticker__logo:hover { transform: scale(1.04); }
 /* Pause au survol / au focus clavier, et respect de prefers-reduced-motion. */
 .ticker:hover .ticker__track,
@@ -490,8 +488,7 @@ a:hover { color: var(--blue-dark); }
   .partners__inner { padding: 18px 0 20px; }
   .partners__label { font-size: 12.5px; margin-bottom: 12px; }
   .ticker__group { gap: 0 clamp(24px, 9vw, 48px); padding-right: clamp(24px, 9vw, 48px); }
-  .ticker__logo { height: 32px; max-width: 96px; }
-  .ticker__logo--compact { height: 42px; max-width: 48px; }
+  .ticker__logo { width: 74px; height: 46px; }
   /* Défilement plus lent : les logos restent lisibles sur un petit écran. */
   .ticker__track { animation-duration: 44s; }
 }
@@ -506,10 +503,9 @@ a:hover { color: var(--blue-dark); }
 @media (min-width: 900px) {
   .partners__inner { padding: 24px 0 26px; }
   .ticker__group { gap: 0 clamp(56px, 7vw, 110px); padding-right: clamp(56px, 7vw, 110px); }
-  /* Grand écran : on remonte un peu la taille, mais la largeur reste bornée
-     pour qu'un logo large (Macif 422x112) ne prenne pas la moitié du bandeau. */
-  .ticker__logo { height: 48px; max-width: 160px; }
-  .ticker__logo--compact { height: 60px; max-width: 70px; }
+  /* Grand écran : le même gabarit, agrandi. Les fichiers font 240x150, la
+     taille d'affichage reste en deçà pour rester nette sur les écrans HiDPI. */
+  .ticker__logo { width: 126px; height: 79px; }
   .ticker__track { animation-duration: 40s; }
 }
 
