@@ -189,9 +189,28 @@ Les cinq derniers ont été ajoutés à la demande du client. Sources :
 | SwissLife | `swisslife.png` | brandfetch swisslife.fr |
 | Prévoir | `prevoir.png` | newsassurancespro.com |
 
-Les cinq logos ont été recadrés sur leur contenu utile et ramenés à
-120 px de haut. Le bandeau étant **sur fond blanc**, les logos à fond
-blanc s'y fondent sans détourage (pas de bord visible).
+Le bandeau étant **sur fond blanc**, les logos à fond blanc s'y fondent
+sans détourage (pas de bord visible).
+
+### Une seule taille pour les dix logos
+
+Les dix logos sont préparés sur un **canevas commun de 240×150** (ratio
+1,6), le visuel y étant centré et redimensionné à **surface optique
+égale** (~11 000 px² de contenu). C'est ce qui les rend réellement de la
+même taille : un simple « même hauteur » aurait laissé Allianz (ratio
+3,8:1) écraser AXA (ratio 1,1:1) et GAN (0,8:1).
+
+Côté CSS il n'y a donc plus qu'un gabarit, sans cas particulier :
+
+| Palier | Taille affichée |
+|---|---|
+| mobile (≤ 559 px) | 74 × 46 px |
+| base | 104 × 65 px |
+| grand écran (≥ 900 px) | 126 × 79 px |
+
+La classe `.ticker__logo--compact` (réservée au MMA) et les plafonds
+`max-width` ont été supprimés : les dix marques partagent désormais le
+même traitement. Couverture de la boucle vérifiée jusqu'à 3840 px.
 
 ## Champ « Société » (obligatoire)
 
