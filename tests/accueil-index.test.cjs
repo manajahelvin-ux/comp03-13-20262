@@ -11,16 +11,22 @@ const html = () => fs.readFileSync(path.join(root, 'index.html'), 'utf8');
 // famille de filtre attendue. C'est le contrat de la page : si une LP est
 // renommée ou déplacée, ce test casse avant la mise en production.
 const PRODUITS = [
-  ['assurance-rc-pro/', 'Responsabilité civile professionnelle', 'personne'],
-  ['assurance-multirisques/', 'Multirisque professionnelle', 'entreprise'],
-  ['assurance-marchandise/', 'Marchandises transportées', 'entreprise'],
-  ['assurance-assurance-professionnelle-iard-v2/', 'Assurance professionnelle IARD', 'pro entreprise'],
-  ['assurance-consultants-societe-conseil/', 'Consultants & sociétés de conseil', 'pro'],
-  ['assurance-estheticienne-institut-beaute/', 'Esthéticiennes & instituts de beauté', 'pro'],
-  ['assurance-agriculteur/', 'Agriculteurs & exploitations', 'pro'],
-  ['assurance-protection-sociale-collective/', 'Protection sociale collective', 'entreprise'],
-  ['assurance-gestion-de-patrimoine-v2/', 'Gestion de patrimoine', 'patrimoine'],
+  ['assurance-rc-pro', 'Responsabilité civile professionnelle', 'personne'],
+  ['assurance-multirisques', 'Multirisque professionnelle', 'entreprise'],
+  ['assurance-marchandise', 'Marchandises transportées', 'entreprise'],
+  ['assurance-assurance-professionnelle-iard-v2', 'Assurance professionnelle IARD', 'pro entreprise'],
+  ['assurance-consultants-societe-conseil', 'Consultants & sociétés de conseil', 'pro'],
+  ['assurance-estheticienne-institut-beaute', 'Esthéticiennes & instituts de beauté', 'pro'],
+  ['assurance-agriculteur', 'Agriculteurs & exploitations', 'pro'],
+  ['assurance-protection-sociale-collective', 'Protection sociale collective', 'entreprise'],
+  // La v2 porte le bandeau des dix assureurs et la bascule d'accroche 2027 :
+  // c'est elle qui est déployée sur le sous-domaine public.
+  ['assurance-gestion-de-patrimoine', 'Gestion de patrimoine', 'patrimoine', 'assurance-gestion-de-patrimoine-v2'],
 ];
+
+// Chaque carte pointe vers le sous-domaine de sa LP, avec le tracking.
+const urlAttendue = (slug) =>
+  `https://${slug}.lp.comparateurpro.fr/?ltm_source=ADW-mrc&ltm_category=462`;
 
 test('accueil : la page existe à la racine et se présente comme page de remerciement', () => {
   assert.ok(fs.existsSync(path.join(root, 'index.html')), 'index.html attendu à la racine');
@@ -41,11 +47,12 @@ test('accueil : chaque LP est listée avec son lien, son libellé et sa famille'
   const cartes = [...d.querySelectorAll('#liste-produits > li')];
   assert.equal(cartes.length, PRODUITS.length, 'une carte par LP');
 
-  for (const [href, titre, familles] of PRODUITS) {
+  for (const [slug, titre, familles] of PRODUITS) {
+    const href = urlAttendue(slug);
     const carte = cartes.find(c => c.querySelector(`a.card__link[href="${href}"]`));
-    assert.ok(carte, 'carte manquante pour ' + href);
+    assert.ok(carte, 'carte manquante pour ' + slug);
     assert.equal(carte.querySelector('.card__title').textContent.trim(), titre);
-    assert.equal(carte.getAttribute('data-familles'), familles, 'familles de ' + href);
+    assert.equal(carte.getAttribute('data-familles'), familles, 'familles de ' + slug);
   }
   dom.window.close();
 });
@@ -55,11 +62,24 @@ test('accueil : chaque lien pointe vers une LP réellement présente dans le dé
   const d = dom.window.document;
   const liens = [...d.querySelectorAll('a[href]')]
     .map(a => a.getAttribute('href'))
-    .filter(href => href && !/^(#|https?:|mailto:|tel:)/.test(href));
-  assert.ok(liens.length >= PRODUITS.length + 2, 'liens internes présents');
-  for (const href of liens) {
-    const cible = path.join(root, href.replace(/\/$/, ''), 'index.html');
-    assert.ok(fs.existsSync(cible), 'cible manquante pour ' + href);
+    .filter(href => href && !/^(#|mailto:|tel:)/.test(href));
+
+  const versLp = liens.filter(href => href.includes('.lp.comparateurpro.fr'));
+  assert.equal(versLp.length, PRODUITS.length, 'un lien par LP');
+
+  for (const [slug, , , dossier] of PRODUITS) {
+    const href = urlAttendue(slug);
+    assert.ok(liens.includes(href), 'lien manquant : ' + href);
+    // Le sous-domaine annoncé doit correspondre à un dossier réel du dépôt.
+    const reel = dossier || slug;
+    assert.ok(fs.existsSync(path.join(root, reel, 'index.html')),
+      'dossier de LP absent pour le sous-domaine ' + slug + ' → ' + reel);
+  }
+
+  // Les liens internes restants (section, mentions légales) existent aussi.
+  for (const href of liens.filter(x => !x.includes('.lp.comparateurpro.fr'))) {
+    assert.ok(/^https?:/.test(href) || fs.existsSync(path.join(root, href.replace(/\/$/, ''), 'index.html')),
+      'cible locale manquante : ' + href);
   }
   dom.window.close();
 });
@@ -125,4 +145,48 @@ test('accueil : la page ne charge aucune ressource distante', () => {
   assert.doesNotMatch(source, /<link[^>]+href=["']https?:[^"']*\.css/i, 'CSS distant');
   assert.doesNotMatch(source, /fonts\.googleapis|fonts\.gstatic/i, 'police distante');
   assert.doesNotMatch(source, /<img[^>]+src=["']https?:/i, 'image distante');
+});
+
+test('accueil : le bandeau des assureurs défile, en couleur et sans trou', () => {
+  const source = html();
+  const dom = new JSDOM(source);
+  const d = dom.window.document;
+
+  // Structure : une piste, deux groupes identiques (la copie est masquée
+  // aux lecteurs d'écran), dix logos par groupe.
+  assert.ok(d.querySelector('.ticker[data-ticker]'), 'conteneur du bandeau');
+  const groupes = [...d.querySelectorAll('.ticker__group')];
+  assert.equal(groupes.length, 2, 'piste dupliquée pour la boucle');
+  assert.match(source, /class="ticker__group" aria-hidden="true"/, 'copie masquée aux lecteurs d’écran');
+
+  const logos = [...d.querySelectorAll('.ticker__logo')];
+  assert.equal(logos.length, 20, 'dix logos × deux groupes');
+  const sources = new Set(logos.map(i => i.getAttribute('src')));
+  assert.equal(sources.size, 10, 'dix assureurs distincts');
+
+  // Les deux groupes doivent être strictement identiques, sinon la boucle
+  // saute à la jonction.
+  // On compare les sources d'images, pas le HTML brut : la copie porte des
+  // alt vides (elle est aria-hidden), ce qui est justement le comportement
+  // attendu.
+  const src = (groupe) => [...groupe.querySelectorAll('.ticker__logo')]
+    .map(i => i.getAttribute('src'));
+  assert.deepEqual(src(groupes[1]), src(groupes[0]), 'les deux groupes montrent les mêmes logos dans le même ordre');
+
+  // Couleur : plus aucun filtre de désaturation ni d'opacité réduite, qui
+  // laissaient les logos gris.
+  assert.doesNotMatch(source, /\.ticker__logo[^{]*\{[^}]*grayscale/, 'logos en couleur');
+  assert.doesNotMatch(source, /\.ticker__logo[^{]*\{[^}]*opacity:\s*0?\.\d/, 'logos pleinement opaques');
+
+  // Défilement continu, avec la largeur minimale qui garantit l'absence de trou.
+  assert.match(source, /@keyframes ticker-defile/, 'animation déclarée');
+  assert.match(source, /translate3d\(-50%/, 'translation de -50 % (boucle invisible)');
+  assert.match(source, /\.ticker__track\s*\{[^}]*min-width:\s*100vw/, 'piste au moins aussi large que l’écran');
+  assert.match(source, /\.ticker__group\s*\{[^}]*min-width:\s*50vw/, 'chaque groupe couvre la moitié');
+
+  // Pause au survol et respect de prefers-reduced-motion.
+  assert.match(source, /animation-play-state:\s*paused/);
+  assert.match(source, /prefers-reduced-motion:\s*reduce/);
+  assert.match(source, /\.ticker__track\s*\{\s*animation:\s*none/, 'bandeau figé si mouvement réduit');
+  dom.window.close();
 });

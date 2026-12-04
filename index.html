@@ -273,17 +273,53 @@ a { color: var(--blue); }
 .reassurance__label { display: block; margin-top: 4px; font-size: 14.5px; color: var(--muted); }
 
 /* -------------------------------------------------------------- marques */
-.marques {
-  display: flex; flex-wrap: wrap; align-items: center; justify-content: center;
-  gap: 14px 30px; margin: 0; padding: 0; list-style: none;
+/* Bandeau défilant continu, en couleur.
+   Même mécanique que la LP gestion de patrimoine : piste dupliquée et
+   translation de -50 %, ce qui rend la boucle invisible. La piste impose
+   une largeur minimale d'un écran pour qu'elle ne devienne jamais plus
+   étroite que la fenêtre (sinon un trou apparaît à droite). */
+.ticker {
+  position: relative;
+  width: 100%;
+  overflow: hidden;
+  -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 7%, #000 93%, transparent 100%);
+          mask-image: linear-gradient(90deg, transparent 0, #000 7%, #000 93%, transparent 100%);
 }
-.marques img {
-  width: 78px; height: 49px;
+.ticker__track {
+  display: flex;
+  width: max-content;
+  min-width: 100vw;
+  animation: ticker-defile 42s linear infinite;
+  will-change: transform;
+}
+.ticker__group {
+  display: flex;
+  align-items: center;
+  flex: none;
+  min-width: 50vw;
+  justify-content: space-around;
+  gap: 0 clamp(28px, 5vw, 72px);
+  padding-right: clamp(28px, 5vw, 72px);
+  margin: 0;
+  list-style: none;
+}
+/* Les dix fichiers sont préparés sur un canevas commun 240x150 : une seule
+   taille suffit, à la même échelle que les cartes de la LP. */
+.ticker__logo {
+  width: 104px;
+  height: 65px;
+  flex: none;
   object-fit: contain;
-  filter: grayscale(1); opacity: 0.55;
-  transition: filter 0.2s ease, opacity 0.2s ease;
+  opacity: 1;
+  transition: transform 0.2s ease;
 }
-.marques li:hover img { filter: none; opacity: 1; }
+.ticker__logo:hover { transform: scale(1.04); }
+.ticker:hover .ticker__track,
+.ticker:focus-within .ticker__track { animation-play-state: paused; }
+@keyframes ticker-defile {
+  from { transform: translate3d(0, 0, 0); }
+  to   { transform: translate3d(-50%, 0, 0); }
+}
 
 /* ------------------------------------------------------------------- CTA */
 .final-cta {
@@ -343,6 +379,11 @@ a { color: var(--blue); }
   }
   .card:hover, .card:focus-within { transform: none; }
   .btn-cta:hover { transform: none; }
+  /* Bandeau figé : sans animation, il reste parcourable au doigt. */
+  .ticker__track { animation: none; }
+  .ticker { overflow-x: auto; -webkit-overflow-scrolling: touch; scrollbar-width: none; }
+  .ticker::-webkit-scrollbar { display: none; }
+  .ticker__group[aria-hidden="true"] { display: none; }
 }
 
 @media print {
@@ -475,7 +516,7 @@ a { color: var(--blue); }
               <p class="card__text">Indispensable dès que vous facturez un client. Couvre les dommages causés dans le cadre de votre activité.</p>
             </div>
             <div class="card__foot">
-              <a class="card__link" href="assurance-rc-pro/">
+              <a class="card__link" href="https://assurance-rc-pro.lp.comparateurpro.fr/?ltm_source=ADW-mrc&ltm_category=462">
                 Comparer ma RC Pro
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 12h13M13 6l6 6-6 6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
               </a>
@@ -493,7 +534,7 @@ a { color: var(--blue); }
               <p class="card__text">Locaux, matériel, perte d’exploitation : un seul contrat pour couvrir votre activité au quotidien.</p>
             </div>
             <div class="card__foot">
-              <a class="card__link" href="assurance-multirisques/">
+              <a class="card__link" href="https://assurance-multirisques.lp.comparateurpro.fr/?ltm_source=ADW-mrc&ltm_category=462">
                 Comparer ma multirisque
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 12h13M13 6l6 6-6 6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
               </a>
@@ -511,7 +552,7 @@ a { color: var(--blue); }
               <p class="card__text">Vos marchandises voyagent : couvrez-les contre la casse, le vol et les avaries, du départ à l’arrivée.</p>
             </div>
             <div class="card__foot">
-              <a class="card__link" href="assurance-marchandise/">
+              <a class="card__link" href="https://assurance-marchandise.lp.comparateurpro.fr/?ltm_source=ADW-mrc&ltm_category=462">
                 Assurer mes marchandises
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 12h13M13 6l6 6-6 6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
               </a>
@@ -529,7 +570,7 @@ a { color: var(--blue); }
               <p class="card__text">Le socle complet des TPE et PME : responsabilité, locaux et biens, dans un contrat unique.</p>
             </div>
             <div class="card__foot">
-              <a class="card__link" href="assurance-assurance-professionnelle-iard-v2/">
+              <a class="card__link" href="https://assurance-assurance-professionnelle-iard-v2.lp.comparateurpro.fr/?ltm_source=ADW-mrc&ltm_category=462">
                 Comparer mon contrat
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 12h13M13 6l6 6-6 6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
               </a>
@@ -547,7 +588,7 @@ a { color: var(--blue); }
               <p class="card__text">Une formule pensée pour le conseil : peu de biens, beaucoup de responsabilité. Couverture sur mesure.</p>
             </div>
             <div class="card__foot">
-              <a class="card__link" href="assurance-consultants-societe-conseil/">
+              <a class="card__link" href="https://assurance-consultants-societe-conseil.lp.comparateurpro.fr/?ltm_source=ADW-mrc&ltm_category=462">
                 Comparer ma couverture
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 12h13M13 6l6 6-6 6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
               </a>
@@ -565,7 +606,7 @@ a { color: var(--blue); }
               <p class="card__text">RC Pro, multirisque et protection du local : la couverture des soins esthétiques et de l’accueil client.</p>
             </div>
             <div class="card__foot">
-              <a class="card__link" href="assurance-estheticienne-institut-beaute/">
+              <a class="card__link" href="https://assurance-estheticienne-institut-beaute.lp.comparateurpro.fr/?ltm_source=ADW-mrc&ltm_category=462">
                 Comparer mon institut
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 12h13M13 6l6 6-6 6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
               </a>
@@ -583,7 +624,7 @@ a { color: var(--blue); }
               <p class="card__text">Récoltes, cheptel, matériel et responsabilité : une protection calibrée sur votre exploitation.</p>
             </div>
             <div class="card__foot">
-              <a class="card__link" href="assurance-agriculteur/">
+              <a class="card__link" href="https://assurance-agriculteur.lp.comparateurpro.fr/?ltm_source=ADW-mrc&ltm_category=462">
                 Comparer mon exploitation
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 12h13M13 6l6 6-6 6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
               </a>
@@ -601,7 +642,7 @@ a { color: var(--blue); }
               <p class="card__text">Santé, prévoyance et retraite pour vos salariés. Obligatoire dès un salarié, et très encadré.</p>
             </div>
             <div class="card__foot">
-              <a class="card__link" href="assurance-protection-sociale-collective/">
+              <a class="card__link" href="https://assurance-protection-sociale-collective.lp.comparateurpro.fr/?ltm_source=ADW-mrc&ltm_category=462">
                 Comparer ma protection
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 12h13M13 6l6 6-6 6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
               </a>
@@ -620,7 +661,7 @@ a { color: var(--blue); }
               <p class="card__text">Un bilan confidentiel avec un conseiller, pour placer votre épargne et réduire votre imposition.</p>
             </div>
             <div class="card__foot">
-              <a class="card__link" href="assurance-gestion-de-patrimoine-v2/">
+              <a class="card__link" href="https://assurance-gestion-de-patrimoine.lp.comparateurpro.fr/?ltm_source=ADW-mrc&ltm_category=462">
                 Demander mon bilan
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 12h13M13 6l6 6-6 6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
               </a>
@@ -663,18 +704,34 @@ a { color: var(--blue); }
           <h2 class="section__title" id="assureurs-titre">Des offres négociées avec les grands assureurs</h2>
           <p class="section__intro">Vous comparez des contrats, pas des promesses.</p>
         </div>
-        <ul class="marques">
-          <li><img src="assurance-gestion-de-patrimoine-v2/img/marques/axa.png" width="78" height="49" alt="AXA" loading="lazy" decoding="async"></li>
-          <li><img src="assurance-gestion-de-patrimoine-v2/img/marques/allianz.png" width="78" height="49" alt="Allianz" loading="lazy" decoding="async"></li>
-          <li><img src="assurance-gestion-de-patrimoine-v2/img/marques/macif.png" width="78" height="49" alt="Macif" loading="lazy" decoding="async"></li>
-          <li><img src="assurance-gestion-de-patrimoine-v2/img/marques/generali.png" width="78" height="49" alt="Generali" loading="lazy" decoding="async"></li>
-          <li><img src="assurance-gestion-de-patrimoine-v2/img/marques/swisslife.png" width="78" height="49" alt="SwissLife" loading="lazy" decoding="async"></li>
-          <li><img src="assurance-gestion-de-patrimoine-v2/img/marques/gan.png" width="78" height="49" alt="GAN" loading="lazy" decoding="async"></li>
-          <li><img src="assurance-gestion-de-patrimoine-v2/img/marques/areas.png" width="78" height="49" alt="AREAS" loading="lazy" decoding="async"></li>
-          <li><img src="assurance-gestion-de-patrimoine-v2/img/marques/garance.png" width="78" height="49" alt="Garance" loading="lazy" decoding="async"></li>
-          <li><img src="assurance-gestion-de-patrimoine-v2/img/marques/mma.png" width="78" height="49" alt="MMA" loading="lazy" decoding="async"></li>
-          <li><img src="assurance-gestion-de-patrimoine-v2/img/marques/prevoir.png" width="78" height="49" alt="Prévoir" loading="lazy" decoding="async"></li>
-        </ul>
+        <div class="ticker" data-ticker>
+          <div class="ticker__track">
+            <ul class="ticker__group">
+              <li><img class="ticker__logo" src="assurance-gestion-de-patrimoine-v2/img/marques/axa.png" width="104" height="65" alt="AXA" loading="lazy" decoding="async"></li>
+              <li><img class="ticker__logo" src="assurance-gestion-de-patrimoine-v2/img/marques/allianz.png" width="104" height="65" alt="Allianz" loading="lazy" decoding="async"></li>
+              <li><img class="ticker__logo" src="assurance-gestion-de-patrimoine-v2/img/marques/macif.png" width="104" height="65" alt="Macif" loading="lazy" decoding="async"></li>
+              <li><img class="ticker__logo" src="assurance-gestion-de-patrimoine-v2/img/marques/generali.png" width="104" height="65" alt="Generali" loading="lazy" decoding="async"></li>
+              <li><img class="ticker__logo" src="assurance-gestion-de-patrimoine-v2/img/marques/swisslife.png" width="104" height="65" alt="SwissLife" loading="lazy" decoding="async"></li>
+              <li><img class="ticker__logo" src="assurance-gestion-de-patrimoine-v2/img/marques/gan.png" width="104" height="65" alt="GAN" loading="lazy" decoding="async"></li>
+              <li><img class="ticker__logo" src="assurance-gestion-de-patrimoine-v2/img/marques/areas.png" width="104" height="65" alt="AREAS" loading="lazy" decoding="async"></li>
+              <li><img class="ticker__logo" src="assurance-gestion-de-patrimoine-v2/img/marques/garance.png" width="104" height="65" alt="Garance" loading="lazy" decoding="async"></li>
+              <li><img class="ticker__logo" src="assurance-gestion-de-patrimoine-v2/img/marques/mma.png" width="104" height="65" alt="MMA" loading="lazy" decoding="async"></li>
+              <li><img class="ticker__logo" src="assurance-gestion-de-patrimoine-v2/img/marques/prevoir.png" width="104" height="65" alt="Prévoir" loading="lazy" decoding="async"></li>
+            </ul>
+            <ul class="ticker__group" aria-hidden="true">
+              <li><img class="ticker__logo" src="assurance-gestion-de-patrimoine-v2/img/marques/axa.png" width="104" height="65" alt="" loading="lazy" decoding="async"></li>
+              <li><img class="ticker__logo" src="assurance-gestion-de-patrimoine-v2/img/marques/allianz.png" width="104" height="65" alt="" loading="lazy" decoding="async"></li>
+              <li><img class="ticker__logo" src="assurance-gestion-de-patrimoine-v2/img/marques/macif.png" width="104" height="65" alt="" loading="lazy" decoding="async"></li>
+              <li><img class="ticker__logo" src="assurance-gestion-de-patrimoine-v2/img/marques/generali.png" width="104" height="65" alt="" loading="lazy" decoding="async"></li>
+              <li><img class="ticker__logo" src="assurance-gestion-de-patrimoine-v2/img/marques/swisslife.png" width="104" height="65" alt="" loading="lazy" decoding="async"></li>
+              <li><img class="ticker__logo" src="assurance-gestion-de-patrimoine-v2/img/marques/gan.png" width="104" height="65" alt="" loading="lazy" decoding="async"></li>
+              <li><img class="ticker__logo" src="assurance-gestion-de-patrimoine-v2/img/marques/areas.png" width="104" height="65" alt="" loading="lazy" decoding="async"></li>
+              <li><img class="ticker__logo" src="assurance-gestion-de-patrimoine-v2/img/marques/garance.png" width="104" height="65" alt="" loading="lazy" decoding="async"></li>
+              <li><img class="ticker__logo" src="assurance-gestion-de-patrimoine-v2/img/marques/mma.png" width="104" height="65" alt="" loading="lazy" decoding="async"></li>
+              <li><img class="ticker__logo" src="assurance-gestion-de-patrimoine-v2/img/marques/prevoir.png" width="104" height="65" alt="" loading="lazy" decoding="async"></li>
+            </ul>
+          </div>
+        </div>
       </div>
     </section>
 
