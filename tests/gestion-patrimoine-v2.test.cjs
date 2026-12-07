@@ -111,6 +111,64 @@ test('v2 : le formulaire reste en haut sur mobile et la photo ne bloque rien', (
   assert.ok(premierChamp > 0 && premierChamp < html.indexOf('hero-copy'), 'le formulaire précède le texte');
 });
 
+test('v2 : proposition de valeur, marques, solutions et FAQ sont cohérentes', () => {
+  const html = fs.readFileSync(path.join(root, site, 'index.html'), 'utf8');
+  const css = fs.readFileSync(path.join(root, site, 'style.css'), 'utf8');
+  const dom = new JSDOM(html);
+  const document = dom.window.document;
+
+  assert.equal(document.querySelectorAll('h1').length, 1, 'un seul H1');
+  assert.equal(document.querySelector('#hero-title')?.textContent.includes('bilan patrimonial gratuit'), true);
+  assert.match(document.querySelector('[data-hero-title="fin-annee"]').textContent, /2027/);
+  assert.match(document.querySelector('[data-hero-title="nouvelle-annee"]').textContent, /conseiller/);
+  assert.equal(document.querySelector('.hero-copy__cta')?.getAttribute('href'), '#bilan');
+  assert.equal(document.querySelector('.hero-copy__cta')?.textContent.includes('bilan gratuit'), true);
+  assert.doesNotMatch(html, /réduire votre impôt sur les revenus de 2026/i, 'aucune promesse fiscale liée à la date');
+
+  const form = document.querySelector('form[data-ubepro-lead="1"]');
+  assert.ok(form, 'formulaire opérationnel conservé');
+  assert.equal(form.getAttribute('data-form-id'), 'r48163925408311w');
+  assert.equal(form.querySelectorAll('[data-form="step"]').length, 6);
+  assert.ok(form.querySelector('[name="telephone"]') && form.querySelector('[name="consentement"]'));
+
+  const partnerNote = document.querySelector('.partners__description')?.textContent || '';
+  assert.match(partnerNote, /n’atteste pas.*partenariat/i);
+  assert.match(partnerNote, /ne garantit/i);
+  assert.doesNotMatch(html, /Ils font confiance à Comparateur Pro/i);
+
+  const solutions = [...document.querySelectorAll('.solution-card')];
+  assert.equal(solutions.length, 7, 'sept fiches solutions');
+  for (const solution of solutions) {
+    const labels = [...solution.querySelectorAll('.solution-card__point strong')].map(e => e.textContent.trim());
+    assert.deepEqual(labels, ['Principe', 'Intérêt potentiel', 'Exemple']);
+    assert.equal(solution.querySelector('.solution-card__limit strong')?.textContent.trim(), 'À vérifier');
+  }
+  const solutionText = document.querySelector('#expertises')?.textContent || '';
+  for (const item of ['Jeanbrun', 'Denormandie', 'LMNP', 'Déficit foncier', 'PER', 'Assurance-vie', 'PEA']) {
+    assert.match(solutionText, new RegExp(item.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'i'), `solution ${item}`);
+  }
+
+  const visibleQuestions = [...document.querySelectorAll('.faq summary')].map(e => e.textContent.trim());
+  const schema = JSON.parse(document.querySelector('script[type="application/ld+json"]').textContent);
+  const schemaFaq = schema['@graph'].find(item => item['@type'] === 'FAQPage');
+  assert.deepEqual(schemaFaq.mainEntity.map(item => item.name), visibleQuestions, 'FAQ visible et JSON-LD synchronisés');
+  assert.match(visibleQuestions.join(' '), /Qu’est-ce qu’un bilan patrimonial/);
+  assert.match(visibleQuestions.join(' '), /gratuit/);
+  assert.match(visibleQuestions.join(' '), /Qui me contacte/);
+  assert.match(visibleQuestions.join(' '), /Comment préparer sa retraite/);
+  assert.match(visibleQuestions.join(' '), /investissement immobilier/);
+  assert.match(visibleQuestions.join(' '), /patrimoine important/);
+  assert.match(visibleQuestions.join(' '), /PER ou d’une assurance-vie/);
+
+  assert.match(css, /\.hero-copy__cta\s*\{[^}]*display:\s*none/);
+  assert.match(css, /\.hero-copy__cta\s*\{\s*display:\s*inline-flex/);
+  assert.match(css, /\.solution-grid\s*\{[^}]*grid-template-columns:\s*repeat\(3/);
+  assert.match(css, /\.lp-header\.is-scrolled/);
+  const script = fs.readFileSync(path.join(root, site, 'script.js'), 'utf8');
+  assert.match(script, /querySelector\('\.lp-header'\)/, 'le script cible le header réel');
+  dom.window.close();
+});
+
 test('v2 : parcours complet Q4=Non, utm transmis, aucun clic transmis', async () => {
   const c = await setup();
   try {
@@ -427,20 +485,15 @@ test('v2 : le numéro est verrouillé après validation du code SMS', async () =
 test('v2 : le hero bascule au 1er janvier et une seule accroche est visible', async () => {
   const html = fs.readFileSync(path.join(root, site, 'index.html'), 'utf8');
   // Les deux accroches sont dans le HTML (indexation, noscript).
-  assert.match(html, /data-hero-title="fin-annee"[\s\S]*?Faites le point sur votre patrimoine avant le/);
-  assert.match(html, /data-hero-title="nouvelle-annee"[\s\S]*?Prenez de l['’]avance sur vos projets patrimoniaux en/);
-  assert.match(html, /data-hero-lead="fin-annee"[\s\S]*?réduire votre impôt sur les revenus de 2026/);
-  assert.match(html, /data-hero-lead="nouvelle-annee"[\s\S]*?optimiser votre fiscalité en 2027/);
+  assert.match(html, /data-hero-title="fin-annee"[\s\S]*?bilan patrimonial gratuit pour préparer/);
+  assert.match(html, /data-hero-title="nouvelle-annee"[\s\S]*?Votre bilan patrimonial gratuit avec un <em>conseiller<\/em>/);
+  assert.match(html, /data-hero-lead="fin-annee"[\s\S]*?conseiller en gestion de patrimoine/);
+  assert.match(html, /data-hero-lead="nouvelle-annee"[\s\S]*?pistes à étudier selon votre situation/);
+  assert.doesNotMatch(html, /réduire votre impôt sur les revenus de 2026/i, 'pas de promesse fiscale liée au calendrier');
   // L'ancien titre a disparu.
   assert.doesNotMatch(html, /mérite mieux qu['’]une/, 'ancien hero retiré');
   const css = fs.readFileSync(path.join(root, site, 'style.css'), 'utf8');
   assert.match(css, /\.hero-copy \[hidden\]\s*\{\s*display:\s*none !important/, 'une seule accroche visible');
-  // Le cœur de l'argument (« réduire votre impôt sur les revenus de 2026 »)
-  // ressort en gras et en jaune, comme les mots accentués du titre.
-  assert.match(html, /<strong class="hero-copy__accent">réduire votre impôt sur les revenus de 2026<\/strong>/);
-  assert.match(css, /\.hero-copy__accent\s*\{[^}]*font-weight:\s*700/);
-  assert.match(css, /\.hero-copy__accent\s*\{[^}]*color:\s*#ffd84d/);
-
   // Aujourd'hui (2026) : accroche fin d'année.
   const c = await setup();
   try {
@@ -452,11 +505,11 @@ test('v2 : le hero bascule au 1er janvier et une seule accroche est visible', as
     assert.equal(chapeaux.length, 1, 'un seul chapeau visible');
     if (new Date().getFullYear() >= 2027) {
       assert.equal(periode, 'nouvelle-annee');
-      assert.match(titres[0].textContent, /Prenez de l['’]avance .* 2027/);
+      assert.match(titres[0].textContent, /Votre bilan patrimonial gratuit/);
     } else {
       assert.equal(periode, 'fin-annee');
-      assert.match(titres[0].textContent, /Faites le point .* 31 décembre/);
-      assert.match(chapeaux[0].textContent, /impôt sur les revenus de 2026/);
+      assert.match(titres[0].textContent, /bilan patrimonial gratuit .*2027/);
+      assert.match(chapeaux[0].textContent, /conseiller en gestion de patrimoine/);
     }
     assert.ok(titres[0].querySelector('em'), 'le mot accentué reste en couleur');
   } finally { c.dom.window.close(); }
