@@ -136,9 +136,12 @@ test('v2 : proposition de valeur, marques, solutions et FAQ sont cohérentes', (
   assert.equal(document.querySelectorAll('.partners .ticker__logo').length, 20, 'logos existants conservés');
   assert.doesNotMatch(html, /Des repères parmi les acteurs de l’assurance et de l’épargne|Les logos identifient des marques du secteur/);
 
+  const groupTitles = [...document.querySelectorAll('.solution-group__title')].map(e => e.textContent.trim());
+  assert.deepEqual(groupTitles, ['Épargne, investissement et retraite', 'Immobilier et fiscalité'], 'épargne présentée avant l’immobilier');
   const solutions = [...document.querySelectorAll('.solution-card')];
   assert.equal(solutions.length, 7, 'sept fiches solutions');
-  const jeanbrun = solutions[0];
+  const jeanbrun = solutions.find(solution => solution.querySelector('h4')?.textContent.includes('Jeanbrun'));
+  assert.ok(jeanbrun, 'fiche Jeanbrun conservée');
   assert.equal(jeanbrun.querySelector('h4')?.textContent.trim(), 'Relance Logement, aussi appelé « Jeanbrun »');
   const jeanbrunText = jeanbrun.textContent.replace(/\s+/g, ' ');
   for (const phrase of [
@@ -147,7 +150,7 @@ test('v2 : proposition de valeur, marques, solutions et FAQ sont cohérentes', (
     'L’économie d’impôt dépend de votre situation', 'Un assureur spécialisé en gestion de patrimoine'
   ]) assert.ok(jeanbrunText.includes(phrase), `contenu Jeanbrun attendu : ${phrase}`);
   assert.equal(jeanbrun.querySelector('.solution-card__limit strong')?.textContent.trim(), 'À vérifier');
-  for (const solution of solutions.slice(1)) {
+  for (const solution of solutions.filter(solution => solution !== jeanbrun)) {
     const labels = [...solution.querySelectorAll('.solution-card__point strong')].map(e => e.textContent.trim());
     assert.deepEqual(labels, ['Principe', 'Intérêt potentiel', 'Exemple']);
     assert.equal(solution.querySelector('.solution-card__limit strong')?.textContent.trim(), 'À vérifier');
