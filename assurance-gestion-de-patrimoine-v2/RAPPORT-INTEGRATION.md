@@ -23,7 +23,7 @@ Sheets, vérification SMS, tracking `utm_*` / `ltm_*`.
 | Boutons | jaune `#f7d827` pour « Continuer / Recevoir mon bilan », bordure grise pour « Précédent » |
 | Accents | bleu `#0072cc` (progression, liens, pied de page) |
 | Bandeaux | gris `#f5f5f5` pour le déroulé, blanc pour les leviers et la FAQ |
-| Bandeau assureurs | noms en gris, comme le ticker de la référence (sans logos, pour éviter toute fausse affiliation) |
+| Bandeau marques | logos existants conservés comme repères sectoriels, sans affirmer une affiliation ni la disponibilité des offres |
 | Pied de page | fond bleu `#0072cc`, liens légaux en blanc |
 
 Mobile : la carte du formulaire est déclarée en premier (`order: 1`) et la photo
@@ -46,24 +46,19 @@ partir de 900 px.
 | `merci/index.html` | Confirmation stand-alone, `noindex, nofollow` |
 | `robots.txt`, `sitemap.xml` | Indexation de la LP, exclusion de `/merci/` |
 
-## Accroche du hero : bascule automatique au 1er janvier
+## Proposition de valeur du hero : bascule au 1er janvier
 
-Deux accroches cohabitent dans le HTML, une seule est affichée :
+Deux accroches cohabitent ; le formulaire reste le premier élément sur mobile :
 
 | Période | Titre | Accroche |
 |---|---|---|
-| jusqu'au 31 décembre | Faites le point sur votre patrimoine avant le **31 décembre** | Échangez avec un conseiller pour identifier les décisions qui pourraient réduire votre impôt sur les revenus de 2026, selon votre situation. |
-| à partir du 1er janvier | Prenez de l'avance sur vos projets patrimoniaux en **2027** | Faites le point avec un conseiller sur votre épargne, vos placements et vos projets, et identifiez les pistes pour optimiser votre fiscalité en 2027. |
+| jusqu’au 31 décembre 2026 | Un bilan patrimonial gratuit pour préparer **2027** | Impôts, retraite, immobilier : faites le point avec un conseiller en gestion de patrimoine et repérez les pistes à étudier selon votre situation. |
+| à partir du 1er janvier 2027 | Votre bilan patrimonial gratuit avec un conseiller | Fiscalité, retraite, immobilier, transmission : décrivez vos priorités et échangez sur les pistes à étudier selon votre situation, sans engagement. |
 
-`script.js` compare `new Date().getFullYear()` à **2027** : avant, il montre
-l'accroche « fin d'année » ; à partir du 1er janvier 2027, la seconde prend le
-relais **sans intervention**. Le mot accentué reste en jaune (`<em>`).
-
-- Repère technique : `<html data-hero-periode="fin-annee|nouvelle-annee">`.
-- Les deux variantes restent dans le HTML (`hidden` sur la variante inactive,
-  `.hero-copy [hidden]{display:none!important}`) : rien à déployer le 1er janvier.
-- Après 2027, le texte « 2027 » et « 2026 » seront à rafraîchir : c'est un
-  contenu éditorial, pas une donnée calculée.
+`script.js` choisit la variante à partir de l’année courante. La copie évite de
+promettre une réduction d’impôt liée à une date et reste evergreen après 2027.
+Le CTA « Commencer mon bilan gratuit » est visible sur desktop ; sur mobile, le
+questionnaire et ses boutons de navigation restent prioritaires.
 
 ## Questionnaire (identique à la v1, moins la question « bilan avec un expert »)
 
@@ -129,15 +124,14 @@ cette page est couverte par `tests/gestion-patrimoine-v2.test.cjs`.
 ## Tests
 
 ```
-cd tests && node --test gestion-patrimoine-v2.test.cjs   # 6/6
-cd tests && node --test gestion-patrimoine.test.cjs      # 8/8 (v1)
-python3 -m unittest tests.test_restauration_gtm          # 10/10
+node --test tests/gestion-patrimoine-v2.test.cjs   # 14/14
+node --test tests/gestion-patrimoine.test.cjs      # 13/13 (v1, contrôle croisé)
 ```
 
-Les 6 tests v2 vérifient : absence de GTM / `dataLayer` / clés clic dans tous
-les fichiers livrés ; formulaire en premier sur mobile ; parcours complet
-Q4 = Non puis Q4 = Oui (Q4a, retours arrière) ; identité du questionnaire avec
-la v1 ; présence des images et ordre des scripts.
+Les tests v2 vérifient : absence de GTM / `dataLayer` / clés clic ; formulaire
+prioritaire sur mobile ; cohérence du hero, des repères de marque, des sept
+fiches de solutions et des 11 FAQ (JSON-LD inclus) ; parcours Q4 = Non puis
+Q4 = Oui, champs, SMS, tracking UTM, CRM / Sheets et confirmation.
 
 ## Photos
 
@@ -259,6 +253,38 @@ peut plus passer seul à la ligne. Les blocs de texte courants
 `.consent`, `.field__error`, `.form-status`, `.form-note`, messages SMS)
 reçoivent `text-wrap: pretty`, `overflow-wrap: break-word`, `hyphens: none` et
 `orphans`/`widows: 2`.
+
+## Mise à jour CRO / UX — 2026-12-07
+
+- Hero recentré sur le bilan gratuit, l’accompagnement et la préparation des
+  projets 2027 ; CTA desktop relié à l’ancre de formulaire existante. Le
+  sélecteur du header collant est réaligné sur `.lp-header` pour le défilement.
+- Bandeau de logos conservé, mais renommé « repères » : aucune relation
+  commerciale ou disponibilité de produit n’est déduite de leur présence.
+- Parcours après formulaire explicité et rôle du conseiller décrit sans ajouter
+  de diplôme, certification, délai de rappel ou témoignage non vérifiable.
+- Les cartes éditoriales couvrent Relance Logement / loi Jeanbrun (cadre à
+  confirmer), Denormandie, LMNP, déficit foncier, PER, assurance-vie et PEA,
+  avec intérêt potentiel et limites. Les exemples sont illustratifs et sans
+  simulation chiffrée.
+- FAQ visible et JSON-LD synchronisés (11 questions). Les formulaires, champs,
+  étapes, CRM, Sheets, SMS, consentement, tracking UTM et contrat « sans GTM »
+  n’ont pas été modifiés.
+
+### Validations métier / réglementaires restant nécessaires
+
+- Confirmer le cadre applicable, la dénomination, le calendrier et les critères
+  du dispositif Relance Logement / loi Jeanbrun avant de le présenter comme une
+  mesure en vigueur ou d’en chiffrer l’effet.
+- Confirmer les droits d’utilisation des dix logos et la nature des relations
+  commerciales éventuelles. À défaut, maintenir leur présentation informative.
+- Valider le statut, les qualifications, la rémunération et les éventuels liens
+  commerciaux du conseiller avant d’afficher une preuve de compétence plus
+  précise.
+- Faire relire les résumés fiscaux (notamment LMNP, déficit foncier, Denormandie,
+  PER et PEA) à la date de mise en ligne ; aucun taux ni gain n’est promis.
+- Aucun témoignage client n’est ajouté faute de preuve d’authenticité et
+  d’autorisation de diffusion.
 
 ## Avant mise en ligne
 

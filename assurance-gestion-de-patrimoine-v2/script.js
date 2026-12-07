@@ -11,8 +11,8 @@
    3. Défilement vers le formulaire avec compensation du header collant.
    4. Version 2 sans balisage : aucun événement de mesure d'étape.
    5. Année du pied de page.
-   6. Bascule du hero au 1er janvier : « avant le 31 décembre » pendant
-      l'année, « projets patrimoniaux » à partir du 1er janvier.
+   6. Bascule du hero au 1er janvier : accroche de préparation 2027 en fin
+      d'année, puis proposition patrimoniale evergreen à partir de 2027.
    7. Bannière de consentement cookies (cookie `user_cookie_preferences`,
       365 jours). Aucun événement de mesure n'est émis, conformément
       au contrat de la v2.
@@ -24,7 +24,7 @@
   try { reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) {}
 
   /* ---------- 1. Header ---------- */
-  var header = document.querySelector('.site-header');
+  var header = document.querySelector('.lp-header');
   function onScroll() {
     if (!header) return;
     header.classList.toggle('is-scrolled', window.pageYOffset > 8);
@@ -100,10 +100,10 @@
   if (year) year.textContent = new Date().getFullYear();
 
   /* ---------- 6. Bascule du hero au 1er janvier ---------- */
-  /* Deux accroches sont dans le HTML : « fin d'année » (objectif : réduire
-     l'impôt de l'année en cours avant le 31 décembre) et « nouvelle année »
-     (projets patrimoniaux). Le 1er janvier, la seconde prend le relais
-     automatiquement — aucune intervention manuelle.
+  /* Deux accroches sont dans le HTML : une accroche de préparation pour
+     2027 jusqu'au 31 décembre 2026, puis une proposition patrimoniale
+     evergreen à partir du 1er janvier 2027. Aucune promesse de réduction
+     d'impôt n'est liée à la date. Le script choisit la variante visible.
      Les deux variantes restent dans le HTML pour les moteurs de recherche et
      pour un test sans JavaScript : c'est le script qui choisit. */
   var heroTitres = document.querySelectorAll('[data-hero-title]');
