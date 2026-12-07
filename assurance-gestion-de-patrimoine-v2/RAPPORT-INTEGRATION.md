@@ -23,7 +23,7 @@ Sheets, vérification SMS, tracking `utm_*` / `ltm_*`.
 | Boutons | jaune `#f7d827` pour « Continuer / Recevoir mon bilan », bordure grise pour « Précédent » |
 | Accents | bleu `#0072cc` (progression, liens, pied de page) |
 | Bandeaux | gris `#f5f5f5` pour le déroulé, blanc pour les leviers et la FAQ |
-| Bandeau marques | logos existants conservés comme repères sectoriels, sans affirmer une affiliation ni la disponibilité des offres |
+| Bandeau logos | logos existants conservés sans titre ni disclaimer visible, à la demande ; aucune relation commerciale n’est affirmée |
 | Pied de page | fond bleu `#0072cc`, liens légaux en blanc |
 
 Mobile : la carte du formulaire est déclarée en premier (`order: 1`) et la photo
@@ -259,30 +259,33 @@ reçoivent `text-wrap: pretty`, `overflow-wrap: break-word`, `hyphens: none` et
 - Hero recentré sur le bilan gratuit, l’accompagnement et la préparation des
   projets 2027 ; CTA desktop relié à l’ancre de formulaire existante. Le
   sélecteur du header collant est réaligné sur `.lp-header` pour le défilement.
-- Bandeau de logos conservé, mais renommé « repères » : aucune relation
-  commerciale ou disponibilité de produit n’est déduite de leur présence.
+- Bandeau de logos conservé sans titre ni disclaimer visibles, à la demande ;
+  aucun partenariat ou référencement n’est explicitement revendiqué.
 - Parcours après formulaire explicité et rôle du conseiller décrit sans ajouter
-  de diplôme, certification, délai de rappel ou témoignage non vérifiable.
-- Les cartes éditoriales couvrent Relance Logement / loi Jeanbrun (cadre à
-  confirmer), Denormandie, LMNP, déficit foncier, PER, assurance-vie et PEA,
-  avec intérêt potentiel et limites. Les exemples sont illustratifs et sans
-  simulation chiffrée.
+  de diplôme, certification ou témoignage non vérifiable.
+- La carte Relance Logement / « Jeanbrun » reprend le fonctionnement, les dates
+  d’achat et l’exemple de déduction fournis par le client ; elle reste soumise
+  aux conditions indiquées et à une vérification réglementaire avant diffusion.
+  Denormandie, LMNP, déficit foncier, PER, assurance-vie et PEA restent décrits
+  avec leur intérêt potentiel et leurs limites.
 - FAQ visible et JSON-LD synchronisés (11 questions). Les formulaires, champs,
   étapes, CRM, Sheets, SMS, consentement, tracking UTM et contrat « sans GTM »
   n’ont pas été modifiés.
 
 ### Validations métier / réglementaires restant nécessaires
 
-- Confirmer le cadre applicable, la dénomination, le calendrier et les critères
-  du dispositif Relance Logement / loi Jeanbrun avant de le présenter comme une
-  mesure en vigueur ou d’en chiffrer l’effet.
+- Confirmer le texte applicable, la dénomination officielle, les dates du 21
+  février 2026 au 31 décembre 2028, l’éligibilité du logement et des travaux,
+  le niveau de loyer, le montant déductible et l’exemple 250 000 € / 7 000 €.
 - Confirmer les droits d’utilisation des dix logos et la nature des relations
-  commerciales éventuelles. À défaut, maintenir leur présentation informative.
+  commerciales éventuelles ; aucun partenariat n’est revendiqué dans le texte
+  visible de la page.
 - Valider le statut, les qualifications, la rémunération et les éventuels liens
   commerciaux du conseiller avant d’afficher une preuve de compétence plus
   précise.
 - Faire relire les résumés fiscaux (notamment LMNP, déficit foncier, Denormandie,
-  PER et PEA) à la date de mise en ligne ; aucun taux ni gain n’est promis.
+  PER et PEA) à la date de mise en ligne ; aucun rendement ni économie d’impôt
+  n’est garanti.
 - Aucun témoignage client n’est ajouté faute de preuve d’authenticité et
   d’autorisation de diffusion.
 

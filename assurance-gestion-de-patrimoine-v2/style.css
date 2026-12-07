@@ -431,22 +431,11 @@ a:hover { color: var(--blue-dark); }
 .sms-verification .sms-check { background: #eef6fd !important; color: var(--blue) !important; border-color: var(--blue) !important; }
 .sms-verification .sms-code { border-radius: var(--radius) !important; }
 
-/* --------------------------------------------------------- assureurs */
+/* ------------------------------------------------------------- logos */
 /* Bandeau défilant continu, sur le modèle du ticker de
    assurance-tns-pro-v2-adw : piste dupliquée, translation linéaire. */
 .partners { border-bottom: 1px solid #eef0f3; background: #fff; }
 .partners__inner { padding: 22px 0 24px; }
-.partners__label {
-  margin: 0 0 8px;
-  font-family: var(--font-head);
-  font-size: 15px; line-height: 1.35; font-weight: 700;
-  color: #2b3440; text-align: center;
-}
-.partners__description {
-  max-width: 760px; margin: 0 auto 14px;
-  color: var(--muted); text-align: center;
-  font-size: 12.5px; line-height: 1.55;
-}
 .ticker {
   position: relative;
   width: 100%;
@@ -501,8 +490,6 @@ a:hover { color: var(--blue-dark); }
   /* Mobile : 3 logos lisibles en même temps, sans perdre le grand format.
      L'espacement se resserre plus que la hauteur pour tenir sur 360-390 px. */
   .partners__inner { padding: 18px 0 20px; }
-  .partners__label { font-size: 14px; margin-bottom: 7px; }
-  .partners__description { margin-bottom: 12px; font-size: 12px; }
   .ticker__group { gap: 0 clamp(24px, 9vw, 48px); padding-right: clamp(24px, 9vw, 48px); }
   .ticker__logo { width: 74px; height: 46px; }
   /* Défilement plus lent : les logos restent lisibles sur un petit écran. */
@@ -564,6 +551,24 @@ a:hover { color: var(--blue-dark); }
   font-family: var(--font-head); font-size: 16px; line-height: 1.3;
   font-weight: 700; color: var(--ink);
 }
+.solution-card--featured {
+  grid-column: 1 / -1;
+  border-color: #d5e5f3;
+  box-shadow: 0 5px 18px rgba(15, 30, 50, 0.06);
+}
+.solution-card__featured-copy { display: grid; gap: 12px; }
+.solution-card__detail {
+  margin: 0; color: var(--body);
+  font-size: 13px; line-height: 1.58;
+}
+.solution-card__detail strong { color: var(--ink); font-weight: 700; }
+.solution-card__support {
+  margin: 0; padding: 12px 14px;
+  border-left: 3px solid var(--blue); border-radius: 0 6px 6px 0;
+  background: #f2f7fc; color: var(--body);
+  font-size: 13px; line-height: 1.55;
+}
+.solution-card__support strong { color: var(--ink); font-weight: 700; }
 .solution-card__point {
   margin: 0 0 9px; color: var(--body);
   font-size: 12.75px; line-height: 1.5;
@@ -704,6 +709,16 @@ a:hover { color: var(--blue-dark); }
 }
 
 @media (min-width: 900px) {
+  .solution-card--featured .solution-card__featured-copy {
+    grid-template-columns: minmax(0, 1.15fr) minmax(280px, 0.85fr);
+    gap: 12px 22px;
+  }
+  .solution-card--featured .solution-card__support {
+    grid-column: 2;
+    grid-row: 1 / span 2;
+    align-self: stretch;
+  }
+
   :root { --header-h: 70px; }
 
   /* Desktop : les personnes de la photo occupent la bande centrale

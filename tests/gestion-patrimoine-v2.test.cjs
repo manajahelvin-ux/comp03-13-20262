@@ -131,14 +131,23 @@ test('v2 : proposition de valeur, marques, solutions et FAQ sont cohérentes', (
   assert.equal(form.querySelectorAll('[data-form="step"]').length, 6);
   assert.ok(form.querySelector('[name="telephone"]') && form.querySelector('[name="consentement"]'));
 
-  const partnerNote = document.querySelector('.partners__description')?.textContent || '';
-  assert.match(partnerNote, /n’atteste pas.*partenariat/i);
-  assert.match(partnerNote, /ne garantit/i);
-  assert.doesNotMatch(html, /Ils font confiance à Comparateur Pro/i);
+  assert.equal(document.querySelector('.partners__label'), null, 'titre supprimé à la demande');
+  assert.equal(document.querySelector('.partners__description'), null, 'disclaimer supprimé à la demande');
+  assert.equal(document.querySelectorAll('.partners .ticker__logo').length, 20, 'logos existants conservés');
+  assert.doesNotMatch(html, /Des repères parmi les acteurs de l’assurance et de l’épargne|Les logos identifient des marques du secteur/);
 
   const solutions = [...document.querySelectorAll('.solution-card')];
   assert.equal(solutions.length, 7, 'sept fiches solutions');
-  for (const solution of solutions) {
+  const jeanbrun = solutions[0];
+  assert.equal(jeanbrun.querySelector('h4')?.textContent.trim(), 'Relance Logement, aussi appelé « Jeanbrun »');
+  const jeanbrunText = jeanbrun.textContent.replace(/\s+/g, ' ');
+  for (const phrase of [
+    'appartement neuf', 'appartement ancien', 'gros travaux', 'déduire chaque année une partie de son prix',
+    '21 février 2026 au 31 décembre 2028', '250 000 €', '7 000 € de vos revenus locatifs imposables',
+    'L’économie d’impôt dépend de votre situation', 'Un assureur spécialisé en gestion de patrimoine'
+  ]) assert.ok(jeanbrunText.includes(phrase), `contenu Jeanbrun attendu : ${phrase}`);
+  assert.equal(jeanbrun.querySelector('.solution-card__limit strong')?.textContent.trim(), 'À vérifier');
+  for (const solution of solutions.slice(1)) {
     const labels = [...solution.querySelectorAll('.solution-card__point strong')].map(e => e.textContent.trim());
     assert.deepEqual(labels, ['Principe', 'Intérêt potentiel', 'Exemple']);
     assert.equal(solution.querySelector('.solution-card__limit strong')?.textContent.trim(), 'À vérifier');
@@ -152,6 +161,11 @@ test('v2 : proposition de valeur, marques, solutions et FAQ sont cohérentes', (
   const schema = JSON.parse(document.querySelector('script[type="application/ld+json"]').textContent);
   const schemaFaq = schema['@graph'].find(item => item['@type'] === 'FAQPage');
   assert.deepEqual(schemaFaq.mainEntity.map(item => item.name), visibleQuestions, 'FAQ visible et JSON-LD synchronisés');
+  assert.deepEqual(
+    schemaFaq.mainEntity.map(item => item.acceptedAnswer.text),
+    [...document.querySelectorAll('.faq details p')].map(e => e.textContent.trim()),
+    'réponses visibles et JSON-LD synchronisés'
+  );
   assert.match(visibleQuestions.join(' '), /Qu’est-ce qu’un bilan patrimonial/);
   assert.match(visibleQuestions.join(' '), /gratuit/);
   assert.match(visibleQuestions.join(' '), /Qui me contacte/);
