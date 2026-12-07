@@ -268,6 +268,8 @@ reçoivent `text-wrap: pretty`, `overflow-wrap: break-word`, `hyphens: none` et
   aux conditions indiquées et à une vérification réglementaire avant diffusion.
   Denormandie, LMNP, déficit foncier, PER, assurance-vie et PEA restent décrits
   avec leur intérêt potentiel et leurs limites.
+- Les fiches sont ordonnées avec l’épargne, la retraite et le PEA en premier,
+  puis l’immobilier et la fiscalité.
 - FAQ visible et JSON-LD synchronisés (11 questions). Les formulaires, champs,
   étapes, CRM, Sheets, SMS, consentement, tracking UTM et contrat « sans GTM »
   n’ont pas été modifiés.
